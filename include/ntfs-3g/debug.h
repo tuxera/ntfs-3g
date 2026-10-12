@@ -36,6 +36,7 @@ extern void ntfs_debug_runlist_dump(const struct _runlist_element *rl);
 static __inline__ void ntfs_debug_runlist_dump(const struct _runlist_element *rl __attribute__((unused))) {}
 #endif
 
+/* cppcheck-suppress-macro [nullPointer] */
 #define NTFS_BUG(msg)							\
 {									\
 	int ___i = 1;							\
