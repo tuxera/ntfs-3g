@@ -1336,8 +1336,13 @@ static void ntfs_dump_sds_records(ntfs_attr *na, ntfs_index_context *xsii)
 			offs = le64_to_cpu(sii_data.offset);
 			size = le32_to_cpu(sii_data.length);
 			if (size > max_size) {
-				sd = (SECURITY_DESCRIPTOR_HEADER*)
+				SECURITY_DESCRIPTOR_HEADER *new_sd;
+				new_sd = (SECURITY_DESCRIPTOR_HEADER*)
 						realloc(sd, size);
+				if (!new_sd && sd) {
+					free(sd);
+				}
+				sd = new_sd;
 				max_size = size;
 			}
 			if (sd) {
