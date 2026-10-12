@@ -2179,8 +2179,14 @@ static INDEX_ENTRY *ntfs_index_walk_up(INDEX_ENTRY *ie,
 				/* a new search context is to be allocated */
 				if (ictx->actx)
 					free(ictx->actx);
+				/* Cppcheck warning suppressed as it's not the
+				 * pointer itself that is passed to
+				 * 'ntfs_ir_lookup' but a pointer to the output
+				 * field where the newly allocated context will
+				 * be stored. This is a false positive. */
 				ictx->ir = ntfs_ir_lookup(ictx->ni,
 					ictx->name, ictx->name_len,
+				/* cppcheck-suppress [premium-useAfterFree] */
 					&ictx->actx);
 				if (ictx->ir)
 					entry = ntfs_ie_get_by_pos(
