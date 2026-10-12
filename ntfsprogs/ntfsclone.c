@@ -2923,6 +2923,9 @@ int main(int argc, char **argv)
 	else
 		fsync_clone(fd_out);
 	ntfs_umount(vol,FALSE);
+	/* Cppcheck reports a false positive here and doesn't understand that
+	 * 'setup_lcn_bitmap' allocates memory after the last call to 'free'. */
+	/* cppcheck-suppress [doubleFree] */
 	free(lcn_bitmap.bm);
 	return (0);
 }
