@@ -1010,6 +1010,13 @@ mpa_err:
 	if (old_rl)
 		return old_rl;
 	err = errno;
+	/* Cppcheck reports a false positive here and doesn't understand that
+	 * 'old_rl' is guaranteed to be non-NULL if we entered the 'else' block
+	 * of the 'free' call. Therefore we will have returned before reaching
+	 * the second 'free' call. Granted, this isn't a trivial analysis for a
+	 * human brain either but I expect more from a machine!
+	 * We should probably restructure this though... */
+	/* cppcheck-suppress [premium-useAfterFree] */
 	free(rl);
 	ntfs_log_debug("Failed to merge runlists.\n");
 	errno = err;
