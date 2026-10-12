@@ -706,6 +706,7 @@ critical_error:
 	/* Critical error! We cannot afford to fail here. */
 	ntfs_log_perror("libntfs: Critical error");
 	ntfs_log_debug("Forcing segmentation fault!\n");
+	/* cppcheck-suppress [nullPointer] */
 	marker_vcn = ((runlist*)NULL)->lcn;
 	return drl;
 }
