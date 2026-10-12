@@ -3561,18 +3561,17 @@ done:
  */
 static long mkntfs_get_page_size(void)
 {
-	long page_size;
 #ifdef _SC_PAGESIZE
+	long page_size;
 	page_size = sysconf(_SC_PAGESIZE);
-	if (page_size < 0)
-#endif
-	{
-		ntfs_log_warning("Failed to determine system page size.  "
-				"Assuming safe default of 4096 bytes.\n");
-		return 4096;
+	if (page_size > 0) {
+		ntfs_log_debug("System page size is %li bytes.\n", page_size);
+		return page_size;
 	}
-	ntfs_log_debug("System page size is %li bytes.\n", page_size);
-	return page_size;
+#endif
+	ntfs_log_warning("Failed to determine system page size.  Assuming safe "
+			"default of 4096 bytes.\n");
+	return 4096;
 }
 
 /**
