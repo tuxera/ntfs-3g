@@ -390,8 +390,9 @@ static int update_object_id(ntfs_inode *ni, ntfs_index_context *xo,
 
 static int add_object_id(ntfs_inode *ni, int flags)
 {
+	static const u8 dummy = 0;
+
 	int res;
-	u8 dummy;
 
 	res = -1; /* default return */
 	if (!ntfs_attr_exist(ni,AT_OBJECT_ID, AT_UNNAMED,0)) {

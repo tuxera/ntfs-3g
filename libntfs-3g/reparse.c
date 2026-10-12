@@ -1204,8 +1204,9 @@ int ntfs_get_ntfs_reparse_data(ntfs_inode *ni, char *value, size_t size)
 int ntfs_set_ntfs_reparse_data(ntfs_inode *ni,
 			const char *value, size_t size, int flags)
 {
+	static const u8 dummy = 0;
+
 	int res;
-	u8 dummy;
 	ntfs_inode *xrni;
 	ntfs_index_context *xr;
 
