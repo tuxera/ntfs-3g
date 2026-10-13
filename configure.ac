@@ -333,25 +333,27 @@ elif test "${with_fuse}" = "external"; then
 			[
 				FUSE_LIB_PATH=`$PKG_CONFIG --libs-only-L fuse3 | sed -e 's,/[/]*,/,g' -e 's,[ ]*$,,'`
 				FUSE_MODULE_CFLAGS="-DFUSE_USE_VERSION=30 $FUSE_MODULE_CFLAGS"
+				have_fuse3="yes"
 			],
-			[]
+			[have_fuse3="no"]
 		)
 	fi
 
-	if test "x${FUSE_MODULE_CFLAGS}" == "x"; then
+	if test "x${FUSE_MODULE_CFLAGS}" = "x"; then
 		PKG_CHECK_MODULES(
 			[FUSE_MODULE],
 			[fuse >= 2.6.0],
 			[
 				FUSE_LIB_PATH=`$PKG_CONFIG --libs-only-L fuse | sed -e 's,/[/]*,/,g' -e 's,[ ]*$,,'`
 				FUSE_MODULE_CFLAGS="-DFUSE_USE_VERSION=26 $FUSE_MODULE_CFLAGS"
+				have_fuse2="yes"
 			],
-			[]
+			[have_fuse2="no"]
 		)
 	fi
 
-	if test "x${FUSE_MODULE_CFLAGS}" == "x"; then
-		AC_MSG_ERROR([FUSE >= 2.6.0 was not found. Either older FUSE is still present, or FUSE is not fully installed (e.g. fuse, libfuse, libfuse2, libfuse-dev, etc packages). Source code: http://fuse.sf.net])
+	if test "x${have_fuse2}" != "xyes" && test "x${have_fuse3}" != "xyes"; then
+		AC_MSG_ERROR([FUSE >= 2.6.0 was not found. Either older FUSE is still present, or FUSE is not fully installed (e.g. fuse, fuse3, libfuse, libfuse2, libfuse3, libfuse-dev, libfuse3-dev, etc packages). Source code: https://github.com/libfuse])
 	fi
 fi
 
