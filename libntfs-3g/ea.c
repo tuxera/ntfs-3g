@@ -74,7 +74,8 @@ static const char lxmod[] = "$LXMOD";
 
 static int ntfs_need_ea(ntfs_inode *ni, ATTR_TYPES type, int size, int flags)
 {
-	u8 dummy;
+	static const u8 dummy[sizeof(EA_INFORMATION)] =
+		{ 0, 0, 0, 0, 0, 0, 0, 0 };
 	int res;
 
 	res = 0;
@@ -86,12 +87,25 @@ static int ntfs_need_ea(ntfs_inode *ni, ATTR_TYPES type, int size, int flags)
 			 * Note : NTFS version must be >= 3
 			 */
 			if (ni->vol->major_ver >= 3) {
-				res = ntfs_attr_add(ni,	type,
-					AT_UNNAMED,0,&dummy,(s64)size);
-				if (!res) {
-					    NInoFileNameSetDirty(ni);
+				if (size >= 0 && size <= sizeof(EA_INFORMATION))
+				{
+					res = ntfs_attr_add(ni, type,
+						AT_UNNAMED, 0, dummy,
+						(s64)size);
+					if (!res) {
+						NInoFileNameSetDirty(ni);
+					}
+					NInoSetDirty(ni);
 				}
-				NInoSetDirty(ni);
+				else {
+					ntfs_log_error("Too large EA size for "
+							"needed attribute: %d "
+							"(EA_INFORMATION: %zu)",
+							size,
+							sizeof(EA_INFORMATION));
+					errno = EINVAL;
+					res = -1;
+				}
 			} else {
 				errno = EOPNOTSUPP;
 				res = -1;
@@ -562,7 +576,7 @@ int ntfs_ea_set_wsl_not_symlink(ntfs_inode *ni, mode_t type, dev_t dev)
 		memcpy(attr.dev.name, lxdev, sizeof(lxdev));
 		memcpy(attr.dev.value, &device, sizeof(device));
 		len += sizeof(attr.dev);
-		}
+	}
 	res = ntfs_set_ntfs_ea(ni, (char*)&attr, len, 0);
 	return (res);
 }
