@@ -4423,11 +4423,11 @@ static struct fuse *mount_fuse(char *parsed_options)
 
 	if (fuse_set_signal_handlers(fuse_get_session(fh)))
 		goto err;
-out:
+
 #if FUSE_VERSION >= 30
 	ctx->fc = fuse_get_session(fh);
 #endif
-
+out:
 	fuse_opt_free_args(&args);
 	return fh;
 err:
