@@ -189,7 +189,7 @@ AC_ARG_ENABLE(
 	[fuse3],
 	[AS_HELP_STRING([--disable-fuse3],[disable building with libfuse3])],
 	[if test "x$enableval" = "xno"; then disable_fuse3="yes"; fi],
-	[]
+	[disable_fuse3="no"]
 )
 
 # pthread_rwlock_t requires _GNU_SOURCE
