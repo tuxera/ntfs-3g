@@ -2292,16 +2292,17 @@ static void ntfs_dump_attr_ea(ATTR_RECORD *attr, ntfs_volume *vol)
 				(unsigned)le16_to_cpu(ea->value_length),
 				(unsigned)le16_to_cpu(ea->value_length));
 			/* Name expected to be null terminated ? */
-		printf("\tName:\t\t '%s'\n", ea->name);
+		printf("\tName:\t\t '%s'\n", ea->name_and_value);
 		printf("\tValue:\t\t ");
 		if (ea->name_length == 11 &&
 				!strncmp((const char*)"SETFILEBITS",
-				(const char*)ea->name, 11)) {
-			pval = (const le32*)(ea->value + ea->name_length + 1);
+				(const char*)ea->name_and_value, 11)) {
+			pval = (const le32*)(ea->name_and_value +
+				ea->name_length + 1);
 			printf("0%lo\n", (unsigned long)le32_to_cpu(*pval));
 		} else {
 			/* No alignment for value */
-			pvalue = ea->value + ea->name_length + 1;
+			pvalue = ea->name_and_value + ea->name_length + 1;
 			/* Hex show a maximum of 32 bytes */
 			cnt = le16_to_cpu(ea->value_length);
 			printf(cnt ? "0x" : "(NONE)");

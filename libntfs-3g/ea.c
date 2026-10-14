@@ -238,15 +238,15 @@ static int ntfs_ea_inconsistent(const EA_ATTR *p_ea, size_t offs, size_t size)
 			&& !(nextoffs & 3)
 			&& p_ea->name_length
 				/* zero sized value are allowed */
-			&& ((offs + offsetof(EA_ATTR,name)
+			&& ((offs + offsetof(EA_ATTR, name_and_value)
 				+ p_ea->name_length + 1
 				+ le16_to_cpu(p_ea->value_length))
 					<= nextoffs)
-			&& ((offs + offsetof(EA_ATTR,name)
+			&& ((offs + offsetof(EA_ATTR, name_and_value)
 				+ p_ea->name_length + 1
 				+ le16_to_cpu(p_ea->value_length))
 					>= (nextoffs - 3))
-			&& !p_ea->name[p_ea->name_length];
+			&& !p_ea->name_and_value[p_ea->name_length];
 	/* name not checked, as chkdsk accepts any chars */
 	return ok ? 0 : -1;
 }
@@ -504,8 +504,11 @@ int ntfs_ea_check_wsldev(ntfs_inode *ni, dev_t *rdevp)
 		found = FALSE;
 		do {
 			/* The fixed header must fit in the remaining buffer. */
-			if ((lth - offset) < (int)offsetof(EA_ATTR, name))
+			if ((lth - offset) <
+					(int)offsetof(EA_ATTR, name_and_value))
+			{
 				break;
+			}
 			p_ea = (const EA_ATTR*)&buf[offset];
 			if (ntfs_ea_inconsistent(p_ea, offset, lth))
 				break;
@@ -513,14 +516,15 @@ int ntfs_ea_check_wsldev(ntfs_inode *ni, dev_t *rdevp)
 			found = ((p_ea->name_length == (sizeof(lxdev) - 1))
 				&& (p_ea->value_length
 					== const_cpu_to_le16(sizeof(device)))
-				&& !memcmp(p_ea->name, lxdev, sizeof(lxdev)));
+				&& !memcmp(p_ea->name_and_value, lxdev,
+					sizeof(lxdev)));
 			if (!found)
 				offset += next;
 		} while (!found && (offset < lth));
 		if (found) {
 				/* beware of alignment */
-			memcpy(&device, &p_ea->name[p_ea->name_length + 1],
-					sizeof(device));
+			memcpy(&device, &p_ea->name_and_value[p_ea->
+					name_length + 1], sizeof(device));
 			*rdevp = makedev(le32_to_cpu(device.major),
 					le32_to_cpu(device.minor));
 			res = 0;

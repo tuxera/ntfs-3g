@@ -32,6 +32,16 @@
 #define magicNTFS	const_cpu_to_le64(0x202020205346544e)	/* "NTFS    " */
 #define NTFS_SB_MAGIC	0x5346544e				/* 'NTFS' */
 
+#if defined(__STDC__) && defined(__STDC_VERSION__)
+#if __STDC_VERSION__ >= 199901L
+#define NTFS_FLEXIBLE_ARRAY
+#endif /* __STDC_VERSION__ >= 199901L */
+#endif /* defined(__STDC__) && defined(__STDC_VERSION__) */
+
+#ifndef NTFS_FLEXIBLE_ARRAY
+#define NTFS_FLEXIBLE_ARRAY 0
+#endif /* !defined(NTFS_FLEXIBLE_ARRAY) */
+
 /*
  * Location of bootsector on partition:
  *	The standard NTFS_BOOT_SECTOR is on sector 0 of the partition.
@@ -746,19 +756,20 @@ typedef struct {
 		/* Resident attributes. */
 		struct {
 /* 16 */		le32 value_length; /* Byte size of attribute value. */
-/* 20 */		le16 value_offset; /* Byte offset of the attribute
-					       value from the start of the
-					       attribute record. When creating,
-					       align to 8-byte boundary if we
-					       have a name present as this might
-					       not have a length of a multiple
-					       of 8-bytes. */
+/* 20 */		le16 value_offset; /* Byte offset of the attribute value
+					      from the start of the attribute
+					      record. When creating, align to an
+					      8-byte boundary if we have a name
+					      present as this might not have a
+					      length that is a multiple of 8
+					      bytes. */
 /* 22 */		RESIDENT_ATTR_FLAGS resident_flags; /* See above. */
-/* 23 */		s8 reservedR;	    /* Reserved/alignment to 8-byte
-					       boundary. */
-/* 24 */		void *resident_end[0]; /* Use offsetof(ATTR_RECORD,
-						  resident_end) to get size of
-						  a resident attribute. */
+/* 23 */		s8 reservedR;	   /* Reserved/alignment to 8-byte
+					      boundary. */
+/* 24 */		void *resident_end[NTFS_FLEXIBLE_ARRAY];
+				/* Use offsetof(ATTR_RECORD, resident_end) to
+				   get the fixed size of a resident
+				   attribute. */
 		} __attribute__((__packed__));
 		/* Non-resident attributes. */
 		struct {
@@ -802,19 +813,20 @@ typedef struct {
 /* 56*/			sle64 initialized_size;	/* Byte size of initialized
 				portion of the attribute value. Usually equals
 				data_size. */
-/* 64 */		void *non_resident_end[0]; /* Use offsetof(ATTR_RECORD,
-						      non_resident_end) to get
-						      size of a non resident
-						      attribute. */
+/* 64 */		void *non_resident_end[0];
+				/* Use offsetof(ATTR_RECORD, non_resident_end)
+				   to get the fixed size of a non-resident
+				   attribute. */
 /* sizeof(uncompressed attr) = 64*/
 /* 64*/			sle64 compressed_size;	/* Byte size of the attribute
 				value after compression. Only present when
 				compressed. Always is a multiple of the
 				cluster size. Represents the actual amount of
 				disk space being used on the disk. */
-/* 72 */		void *compressed_end[0];
+/* 72 */		void *compressed_end[NTFS_FLEXIBLE_ARRAY];
 				/* Use offsetof(ATTR_RECORD, compressed_end) to
-				   get size of a compressed attribute. */
+				   get the fixed size of a compressed
+				   attribute. */
 /* sizeof(compressed attr) = 72*/
 		} __attribute__((__packed__));
 	} __attribute__((__packed__));
@@ -929,7 +941,8 @@ typedef struct {
 		struct {
 		/* 36 */ u8 reserved12[12];	/* Reserved/alignment to 8-byte
 						   boundary. */
-		/* 48 */ void *v1_end[0];	/* Marker for offsetof(). */
+		/* 48 */ void *v1_end[NTFS_FLEXIBLE_ARRAY];
+						/* Marker for offsetof(). */
 		} __attribute__((__packed__));
 /* sizeof() = 48 bytes */
 		/* NTFS 3.0 */
@@ -983,7 +996,8 @@ typedef struct {
 				partition. This, in contrast to disabling the
 				journal is a very fast process, so the user
 				won't even notice it. */
-		/* 72*/ void *v3_end[0]; /* Marker for offsetof(). */
+		/* 72*/ void *v3_end[NTFS_FLEXIBLE_ARRAY];
+			     /* Marker for offsetof(). */
 		} __attribute__((__packed__));
 	} __attribute__((__packed__));
 /* sizeof() = 72 bytes (NTFS 3.0) */
@@ -1044,9 +1058,9 @@ typedef struct {
 				   attribute value. */
 /* 24*/	le16 instance;		/* If lowest_vcn = 0, the instance of the
 				   attribute being referenced; otherwise 0. */
-/* 26*/	ntfschar name[0];	/* Use when creating only. When reading use
-				   name_offset to determine the location of the
-				   name. */
+/* 26*/	ntfschar name[NTFS_FLEXIBLE_ARRAY]; /* Use when creating only. When
+				   reading use name_offset to determine the
+				   location of the name. */
 /* sizeof() = 26 + (attribute_name_length * 2) bytes */
 } __attribute__((__packed__)) ATTR_LIST_ENTRY;
 
@@ -1138,7 +1152,7 @@ typedef struct {
 /* 40*/	u8 file_name_length;			/* Length of file name in
 						   (Unicode) characters. */
 /* 41*/	FILE_NAME_TYPE_FLAGS file_name_type;	/* Namespace of the file name.*/
-/* 42*/	ntfschar file_name[0];			/* File name in Unicode. */
+/* 42*/	ntfschar file_name[NTFS_FLEXIBLE_ARRAY];/* File name in Unicode. */
 } __attribute__((__packed__)) FILE_NAME_ATTR;
 
 /**
@@ -2004,7 +2018,8 @@ typedef struct {
  * NOTE: Present only in FILE_Volume.
  */
 typedef struct {
-	ntfschar name[0];	/* The name of the volume in Unicode. */
+	ntfschar name[NTFS_FLEXIBLE_ARRAY];
+				/* The name of the volume in Unicode. */
 } __attribute__((__packed__)) VOLUME_NAME;
 
 /**
@@ -2045,7 +2060,7 @@ typedef struct {
  * Data contents of a file (i.e. the unnamed stream) or of a named stream.
  */
 typedef struct {
-	u8 data[0];		/* The file's data contents. */
+	u8 data[NTFS_FLEXIBLE_ARRAY]; /* The file's data contents. */
 } __attribute__((__packed__)) DATA_ATTR;
 
 /**
@@ -2392,7 +2407,7 @@ typedef struct {
  * number of clusters in the index allocation attribute.
  */
 typedef struct {
-	u8 bitmap[0];			/* Array of bits. */
+	u8 bitmap[NTFS_FLEXIBLE_ARRAY];	/* Array of bits. */
 } __attribute__((__packed__)) BITMAP_ATTR;
 
 /**
@@ -2466,7 +2481,8 @@ typedef struct {
 	le32 reparse_tag;		/* Reparse point type (inc. flags). */
 	le16 reparse_data_length;	/* Byte size of reparse data. */
 	le16 reserved;			/* Align to 8-byte boundary. */
-	u8 reparse_data[0];		/* Meaning depends on reparse_tag. */
+	u8 reparse_data[NTFS_FLEXIBLE_ARRAY];
+					/* Meaning depends on reparse_tag. */
 } __attribute__((__packed__)) REPARSE_POINT;
 
 /**
@@ -2511,9 +2527,7 @@ typedef struct {
 	u8 name_length;		/* Length of the name of the extended
 				   attribute in bytes. */
 	le16 value_length;	/* Byte size of the EA's value. */
-	u8 name[0];		/* Name of the EA. */
-	u8 value[0];		/* The value of the EA. Immediately
-				   follows the name. */
+	u8 name_and_value[NTFS_FLEXIBLE_ARRAY]; /* Name/value data of the EA. */
 } __attribute__((__packed__)) EA_ATTR;
 
 /**
@@ -2697,10 +2711,11 @@ typedef struct {
 		struct {
 			le64 major;		/* Major device number. */
 			le64 minor;		/* Minor device number. */
-			void *device_end[0];	/* Marker for offsetof(). */
+			void *device_end[NTFS_FLEXIBLE_ARRAY];
+						/* Marker for offsetof(). */
 		} __attribute__((__packed__));
 		/* For symbolic links. */
-		ntfschar target[0];
+		ntfschar target[NTFS_FLEXIBLE_ARRAY];
 	} __attribute__((__packed__));
 } __attribute__((__packed__)) INTX_FILE;
 
