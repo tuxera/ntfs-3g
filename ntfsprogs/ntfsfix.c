@@ -693,7 +693,7 @@ static int fix_upcase(ntfs_volume *vol)
 		errno = EINVAL;
 		goto error_exit;
 	}
-	upcase_len = na->data_size >> 1;
+	upcase_len = (u32)(na->data_size >> 1);
 	upcase = (ntfschar*)ntfs_malloc(na->data_size);
 	if (!upcase)
 		goto error_exit;
