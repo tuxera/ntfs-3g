@@ -263,7 +263,7 @@ static int logfile_open(BOOL is_volume, const char *filename,
  */
 static int logfile_pread(logfile_file *logfile, int ofs, int count, u8 *buf)
 {
-	int br;
+	ssize_t br;
 
 	if (logfile->is_volume) {
 		br = (int)ntfs_attr_pread(logfile->na, ofs, count, buf);
@@ -275,10 +275,12 @@ static int logfile_pread(logfile_file *logfile, int ofs, int count, u8 *buf)
 		br = read(logfile->fd, buf, count);
 	}
 	if (br != count) {
-		ntfs_log_error("Only %d out of %d bytes read starting at %d\n",
+		ntfs_log_error("Only %zd out of %d bytes read starting at %d\n",
 			br, count, ofs);
+		br = (br < INT_MIN) ? INT_MIN :
+			((br > INT_MAX) ? INT_MAX : (int) br);
 	}
-	return br;
+	return (int)br;
 }
 
 /**
