@@ -3645,6 +3645,9 @@ static void ntfs_fuse_getxattr(fuse_req_t req, fuse_ino_t ino, const char *name,
 					dir_ni = (ntfs_inode*)NULL;
 				res = ntfs_xattr_system_getxattr(&security,
 					attr, ni, dir_ni, value, size);
+				if (res >= 0) {
+					rsize = res;
+				}
 				if (dir_ni && ntfs_inode_close(dir_ni))
 					set_fuse_error(&res);
 				if (ntfs_inode_close(ni))
@@ -3658,9 +3661,9 @@ static void ntfs_fuse_getxattr(fuse_req_t req, fuse_ino_t ino, const char *name,
 			fuse_reply_err(req, -res);
 		else
 			if (size)
-				fuse_reply_buf(req, value, res);
+				fuse_reply_buf(req, value, rsize);
 			else
-				fuse_reply_xattr(req, res);
+				fuse_reply_xattr(req, rsize);
 		free(value);
 		return;
 	}
@@ -3716,18 +3719,30 @@ static void ntfs_fuse_getxattr(fuse_req_t req, fuse_ino_t ino, const char *name,
 	    && NAttrNonResident(na))
 		rsize = ((na->data_size + 511) & ~511) + 2;
 	rsize -= position;
+	if ((u64)rsize > SIZE_MAX) {
+		rsize = SIZE_MAX;
+	}
 	if (size) {
 		if (size >= (size_t)rsize) {
+			s64 bytes_read = 0;
+
 			value = (char*)ntfs_malloc(rsize);
 			if (value)
-				res = ntfs_attr_pread(na, position, rsize,
-						value);
-			if (!value || (res != rsize))
+				bytes_read = ntfs_attr_pread(na, position,
+						rsize, value);
+			if (!value || (bytes_read != rsize)) {
 				res = -errno;
+			}
+			else if(bytes_read > INT_MAX) {
+				res = -ERANGE;
+			}
+			else {
+				res = 0;
+			}
 		} else
 			res = -ERANGE;
 	} else
-		res = rsize;
+		res = 0;
 exit:
 	if (na)
 		ntfs_attr_close(na);
@@ -3740,9 +3755,9 @@ out :
 		fuse_reply_err(req, -res);
 	else
 		if (size)
-			fuse_reply_buf(req, value, res);
+			fuse_reply_buf(req, value, (size_t)rsize);
 		else
-			fuse_reply_xattr(req, res);
+			fuse_reply_xattr(req, (size_t)rsize);
 	free(value);
 }
 
