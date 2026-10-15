@@ -1096,7 +1096,7 @@ static struct filename *rescue_name(MFT_RECORD *mft, ntfs_attr_search_ctx *ctx)
 {
 	ATTR_RECORD *rec;
 	struct filename *name;
-	int off_name;
+	ssize_t off_name;
 	int length;
 	int type;
 
@@ -1111,7 +1111,7 @@ static struct filename *rescue_name(MFT_RECORD *mft, ntfs_attr_search_ctx *ctx)
 		 * of the MFT record, then make extra checks.
 		 */
 		off_name = (long)rec - (long)mft + 0x58;
-		if ((off_name >= (int)le32_to_cpu(mft->bytes_in_use))
+		if ((off_name >= (ssize_t)le32_to_cpu(mft->bytes_in_use))
 		    && ((off_name + 4)
 				 <= (int)le32_to_cpu(mft->bytes_allocated))) {
 			length = *((char*)mft + off_name);
