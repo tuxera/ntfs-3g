@@ -2226,7 +2226,7 @@ static int add_attr_data_positioned(MFT_RECORD *m, const char *name,
  * Return 0 on success or -errno on error.
  */
 static int add_attr_vol_name(MFT_RECORD *m, const char *vol_name,
-		const int vol_name_len __attribute__((unused)))
+		const size_t vol_name_len __attribute__((unused)))
 {
 	ntfschar *uname = NULL;
 	int uname_len = 0;
