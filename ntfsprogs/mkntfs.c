@@ -487,8 +487,8 @@ static void bitmap_build(u8 *buf, LCN lcn, s64 length)
 {
 	struct BITMAP_ALLOCATION *p;
 	LCN first, last;
-	int j; /* byte number */
-	int bn; /* bit number */
+	s64 j; /* byte number */
+	s64 bn; /* bit number */
 
 	for (j=0; (8*j)<length; j++)
 		buf[j] = 0;
