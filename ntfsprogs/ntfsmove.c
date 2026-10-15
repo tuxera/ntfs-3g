@@ -585,7 +585,7 @@ static int data_copy(ntfs_volume *vol, runlist_element *from, runlist_element *t
 	}
 
 	free(buffer);
-	return res;
+	return (u32)res;
 }
 
 /**
