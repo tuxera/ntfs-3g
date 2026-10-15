@@ -194,19 +194,20 @@ static int assert_u32_less(u32 val1, u32 val2, const char *name)
 static BOOL verify_boot_sector(struct ntfs_device *dev, ntfs_volume *rawvol)
 {
 	u8 buf[512];
-	NTFS_BOOT_SECTOR *ntfs_boot = (NTFS_BOOT_SECTOR *)&buf;
+	NTFS_BOOT_SECTOR *ntfs_boot = (NTFS_BOOT_SECTOR *)buf;
 	//u32 bytes_per_cluster;
 
 	current_mft_record = 9;
 
-	if (ntfs_pread(dev, 0, sizeof(buf), buf) != sizeof(buf)) {
+	if (ntfs_pread(dev, 0, sizeof(buf), ntfs_boot) != sizeof(buf)) {
 		check_failed("Failed to read boot sector.\n");
 		return 1;
 	}
 
-	if ((buf[0]!=0xeb) ||
-			((buf[1]!=0x52) && (buf[1]!=0x5b)) ||
-			(buf[2]!=0x90)) {
+	if ((ntfs_boot->jump[0]!=0xeb) ||
+			((ntfs_boot->jump[1]!=0x52) &&
+			(ntfs_boot->jump[1]!=0x5b)) ||
+			(ntfs_boot->jump[2]!=0x90)) {
 		check_failed("Boot sector: Bad jump.\n");
 	}
 	if (ntfs_boot->oem_id != magicNTFS) {
@@ -226,7 +227,7 @@ static BOOL verify_boot_sector(struct ntfs_device *dev, ntfs_volume *rawvol)
 
 	// Initialize some values into rawvol. We will need those later.
 	rawvol->dev = dev;
-	ntfs_boot_sector_parse(rawvol, (NTFS_BOOT_SECTOR *)buf);
+	ntfs_boot_sector_parse(rawvol, ntfs_boot);
 
 	return 0;
 }
