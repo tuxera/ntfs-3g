@@ -3181,7 +3181,7 @@ static ATTR_RECORD *get_unnamed_attr(expand_t *expand, ATTR_TYPES type,
 	MFT_RECORD *mrec;
 	s64 pos;
 	BOOL found;
-	int got;
+	s64 got;
 
 	found = FALSE;
 	a = (ATTR_RECORD*)NULL;
