@@ -3801,10 +3801,17 @@ static const struct BUFFER *find_latest_block(CONTEXT *ctx, u32 baseblk,
 	curblk = baseblk;
 	do {
 		if (curblk < BASEBLKS) {
+			s64 curblk64;
 			prevbuf = basebuf;
 			prevlsn = basebuf->block.record.last_end_lsn;
 			prevblk = baseblk;
-			curblk = le64_to_cpu(offset) >> blockbits;
+			curblk64 = le64_to_cpu(offset) >> blockbits;
+			if ((u64)curblk64 > UINT32_MAX) {
+				printf("** Oversized block number: %lld\n",
+					(long)curblk64);
+				return NULL;
+			}
+			curblk = (u32)curblk64;
 		} else {
 			if (optv)
 				printf("block %d is more recent than block %d\n",
