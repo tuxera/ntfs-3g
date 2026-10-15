@@ -4233,7 +4233,7 @@ static BOOL getoptions(int argc, char *argv[])
 {
 	int c;
 	int xcount;
-	u32 xval;
+	unsigned long xval;
 	char *endptr;
 	BOOL err;
 	static const char *sopt = "-bc:hifknp:r:stu:vVx:";
@@ -4311,19 +4311,24 @@ static BOOL getoptions(int argc, char *argv[])
 		case 'n':
 			optn = TRUE;
 			break;
-		case 'p':
-			playcount = strtoull(optarg, &endptr, 0);
-			if (*endptr) {
+		case 'p': {
+			unsigned long value;
+
+			value = strtoul(optarg, &endptr, 0);
+			if (*endptr || value > UINT_MAX) {
 				fprintf(stderr,"Bad play count\n");
 				err = TRUE;
-			} else
+			} else {
+				playcount = (unsigned int)value;
 				optp = TRUE;
+			}
 			break;
+		}
 		case 'r' :
-			firstblk = strtoull(optarg, &endptr, 0);
+			firstblk = strtoul(optarg, &endptr, 0);
 			lastblk = firstblk;
 			if (*endptr == '-')
-				lastblk = strtoull(++endptr, &endptr, 0);
+				lastblk = strtoul(++endptr, &endptr, 0);
 			if (*endptr || (lastblk < firstblk)) {
 				fprintf(stderr,"Bad log block range\n");
 				err = TRUE;
@@ -4336,14 +4341,19 @@ static BOOL getoptions(int argc, char *argv[])
 		case 't':
 			optt = TRUE;
 			break;
-		case 'u':
-			playcount = strtoull(optarg, &endptr, 0);
-			if (*endptr) {
+		case 'u': {
+			unsigned long value;
+
+			value = strtoul(optarg, &endptr, 0);
+			if (*endptr || value > UINT_MAX) {
 				fprintf(stderr,"Bad undo count\n");
 				err = TRUE;
-			} else
+			} else {
+				playcount = (unsigned int)value;
 				optu = TRUE;
+			}
 			break;
+		}
 		case 'v':
 			optv++;
 			break;
@@ -4356,17 +4366,19 @@ static BOOL getoptions(int argc, char *argv[])
 				 * they should be skipped under normal rules.
 				 */
 			xcount = 0;
-			xval = strtoull(optarg, &endptr, 0);
+			xval = strtoul(optarg, &endptr, 0);
 			while ((*endptr == ',')
+			    && xval <= INT_MAX
 			    && (xcount < (MAXEXCEPTION - 1))) {
-				optx[xcount++] = xval;
-				xval = strtoull(++endptr, &endptr, 0);
+				optx[xcount++] = (int)xval;
+				xval = strtoul(++endptr, &endptr, 0);
 			}
-			if (*endptr || (xcount >= MAXEXCEPTION)) {
+			if (*endptr || xval > INT_MAX ||
+					(xcount >= MAXEXCEPTION)) {
 				fprintf(stderr,"Bad exception list\n");
 				err = TRUE;
 			} else {
-				optx[xcount++] = xval;
+				optx[xcount++] = (int)xval;
 				optx[xcount] = 0;
 			}
 			break;
