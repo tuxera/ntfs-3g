@@ -1990,7 +1990,8 @@ static int undelete_file(ntfs_volume *vol, long long inode)
 	char *buffer = NULL;
 	unsigned int bufsize;
 	struct ufile *file;
-	int i, j;
+	int i;
+	long long j;
 	long long start, end;
 	runlist_element *rl;
 	struct ntfs_list_head *item;
