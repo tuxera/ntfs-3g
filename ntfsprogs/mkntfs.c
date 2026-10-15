@@ -3608,7 +3608,7 @@ static BOOL mkntfs_override_vol_params(ntfs_volume *vol)
 	}
 	ntfs_log_debug("sector size = %ld bytes\n", opts.sector_size);
 	/* Now set the device block size to the sector size. */
-	if (ntfs_device_block_size_set(vol->dev, opts.sector_size))
+	if (ntfs_device_block_size_set(vol->dev, (int)opts.sector_size))
 		ntfs_log_debug("Failed to set the device block size to the "
 				"sector size.  This may cause problems when "
 				"creating the backup boot sector and also may "
@@ -3617,7 +3617,7 @@ static BOOL mkntfs_override_vol_params(ntfs_volume *vol)
 	/* If user didn't specify the number of sectors, determine it now. */
 	if (opts.num_sectors < 0) {
 		opts.num_sectors = ntfs_device_size_get(vol->dev,
-				opts.sector_size);
+				(int)opts.sector_size);
 		if (opts.num_sectors <= 0) {
 			ntfs_log_error("Couldn't determine the size of %s.  "
 				"Please specify the number of sectors "
@@ -3727,7 +3727,7 @@ static BOOL mkntfs_override_vol_params(ntfs_volume *vol)
 		vol->cluster_size = 4096;
 		/* For small volumes on devices with large sector sizes. */
 		if (vol->cluster_size < (u32)opts.sector_size)
-			vol->cluster_size = opts.sector_size;
+			vol->cluster_size = (u32)opts.sector_size;
 		/*
 		 * For huge volumes, grow the cluster size until the number of
 		 * clusters fits into 32 bits or the cluster size exceeds the
@@ -3831,7 +3831,7 @@ static BOOL mkntfs_override_vol_params(ntfs_volume *vol)
 	 */
 	vol->mft_record_size = 1024;
 	if (vol->mft_record_size < (u32)opts.sector_size)
-		vol->mft_record_size = opts.sector_size;
+		vol->mft_record_size = (u32)opts.sector_size;
 	if (vol->mft_record_size > (unsigned long)page_size)
 		ntfs_log_warning("Mft record size (%u bytes) exceeds system "
 				"page size (%li bytes).  You will not be able "
@@ -3849,7 +3849,7 @@ static BOOL mkntfs_override_vol_params(ntfs_volume *vol)
 	 */
 	vol->indx_record_size = 4096;
 	if (vol->indx_record_size < (u32)opts.sector_size)
-		vol->indx_record_size = opts.sector_size;
+		vol->indx_record_size = (u32)opts.sector_size;
 	if (vol->indx_record_size > (unsigned long)page_size)
 		ntfs_log_warning("Index record size (%u bytes) exceeds system "
 				"page size (%li bytes).  You will not be able "
@@ -4209,7 +4209,7 @@ static BOOL mkntfs_fill_device_with_zeroes(void)
 	}
 	ntfs_log_progress("\b\b\b\b100%%");
 	position = (volume_size & (g_vol->cluster_size - 1)) /
-			opts.sector_size;
+			(u32)opts.sector_size;
 	for (i = 0; (unsigned long)i < position; i++) {
 		bw = mkntfs_write(g_vol->dev, g_buf, opts.sector_size);
 		if (bw != opts.sector_size) {
@@ -4357,7 +4357,7 @@ static int create_backup_boot_sector(u8 *buff)
 	 */
 	size = 512;
 	if (size < opts.sector_size)
-		size = opts.sector_size;
+		size = (int)opts.sector_size;
 	if (g_vol->dev->d_ops->seek(g_vol->dev, (opts.num_sectors + 1) *
 			opts.sector_size - size, SEEK_SET) == (off_t)-1) {
 		ntfs_log_perror("Seek failed");
@@ -4654,7 +4654,7 @@ static BOOL mkntfs_create_root_structures(void)
 	 * in the boot sector section and that it has the NTFS OEM id/magic
 	 * already inserted, so no need to worry about these things.
 	 */
-	bs->bpb.bytes_per_sector = cpu_to_le16(opts.sector_size);
+	bs->bpb.bytes_per_sector = cpu_to_le16((u16)opts.sector_size);
 	sectors_per_cluster = g_vol->cluster_size / opts.sector_size;
 	if (sectors_per_cluster > 128)
 		bs->bpb.sectors_per_cluster = 257 - ffs(sectors_per_cluster);
