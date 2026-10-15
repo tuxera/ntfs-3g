@@ -3217,7 +3217,7 @@ static ATTR_RECORD *read_and_get_attr(expand_t *expand, ATTR_TYPES type,
 	ATTR_RECORD *a;
 	MFT_RECORD *mrec;
 	s64 pos;
-	int got;
+	s64 got;
 
 	a = (ATTR_RECORD*)NULL;
 	mrec = expand->mrec;
