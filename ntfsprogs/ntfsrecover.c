@@ -183,7 +183,7 @@ static const le16 I30[4] = {
  *		Byte address of a log block
  */
 
-static s64 loclogblk(CONTEXT *ctx, unsigned int blk)
+static s64 loclogblk(CONTEXT *ctx, u32 blk)
 {
 	s64 loc;
 	LCN lcn;
@@ -2872,7 +2872,7 @@ static void showrest(const RESTART_PAGE_HEADER *rest)
 			(long)le32_to_cpu(rest->magic));
 }
 
-static BOOL dorest(CONTEXT *ctx, unsigned long blk,
+static BOOL dorest(CONTEXT *ctx, u32 blk,
 			const RESTART_PAGE_HEADER *rph, BOOL initial)
 {
 	const RESTART_AREA *resa;
