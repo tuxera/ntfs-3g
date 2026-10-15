@@ -1810,7 +1810,7 @@ static int name_match(regex_t *re, struct ufile *file)
  * Return:  -1  Error, something went wrong
  *	     0  Success, all the data was written
  */
-static unsigned int write_data(int fd, const char *buffer,
+static ssize_t write_data(int fd, const char *buffer,
 	unsigned int bufsize)
 {
 	ssize_t result1, result2;
