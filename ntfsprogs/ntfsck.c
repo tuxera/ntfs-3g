@@ -797,7 +797,7 @@ static int reset_dirty(ntfs_volume *vol)
 {
 	le16 flags;
 
-	if (!(vol->flags | VOLUME_IS_DIRTY))
+	if (!(vol->flags & VOLUME_IS_DIRTY))
 		return 0;
 
 	ntfs_log_verbose("Resetting dirty flag.\n");
