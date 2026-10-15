@@ -905,7 +905,7 @@ static int ntfs_fuse_getstat(struct SECURITY_CONTEXT *scx,
 					 * symlink target as multibyte string */
 					len = ntfs_ucstombs(
 							intx_file->target,
-							(na->data_size -
+							(int)(na->data_size -
 							    offsetof(INTX_FILE,
 								     target)) /
 							       sizeof(ntfschar),
@@ -1205,7 +1205,7 @@ static void ntfs_fuse_readlink(fuse_req_t req, fuse_ino_t ino)
 		goto exit;
 	}
 	/* Convert link from unicode to local encoding. */
-	if (ntfs_ucstombs(intx_file->target, (na->data_size -
+	if (ntfs_ucstombs(intx_file->target, (int)(na->data_size -
 			offsetof(INTX_FILE, target)) / sizeof(ntfschar),
 			&buf, 0) < 0) {
 		res = -errno;
