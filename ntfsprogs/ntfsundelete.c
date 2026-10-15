@@ -749,10 +749,18 @@ static int parse_options(int argc, char *argv[])
 			break;
 		case 'p':
 			if (opts.percent == -1) {
+				long value;
+
 				end = NULL;
-				opts.percent = strtol(optarg, &end, 0);
-				if (end && ((*end != '%') && (*end != 0)))
+				value = strtol(optarg, &end, 0);
+				if (end && ((*end != '%') && (*end != 0))) {
 					err++;
+				} else {
+					opts.percent =
+						(value < INT_MIN) ? INT_MIN :
+						((value > INT_MAX) ? INT_MAX :
+						(int)value);
+				}
 			} else {
 				err++;
 			}
