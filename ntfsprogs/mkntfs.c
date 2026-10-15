@@ -2535,7 +2535,7 @@ static int upgrade_to_large_index(MFT_RECORD *m, const char *name,
 		re = (INDEX_ENTRY*)((char*)re + le16_to_cpu(re->length));
 	}
 	/* Copy all the entries including the termination entry. */
-	i = (char*)re - re_start + le16_to_cpu(re->length);
+	i = (int)((char*)re - re_start) + le16_to_cpu(re->length);
 	memcpy((char*)&ia_val->index +
 			le32_to_cpu(ia_val->index.entries_offset), re_start, i);
 	/* Finish setting up index allocation. */
