@@ -769,7 +769,7 @@ static void copy_cluster(int rescue, u64 rescue_lcn, u64 lcn)
 {
 	char *buff;
 	/* vol is NULL if opt.restore_image is set */
-	s32 csize = le32_to_cpu(image_hdr.cluster_size);
+	s64 csize = le32_to_cpu(image_hdr.cluster_size);
 	BOOL backup_bootsector;
 	void *fd = (void *)&fd_in;
 	off_t rescue_pos;
@@ -792,13 +792,13 @@ static void copy_cluster(int rescue, u64 rescue_lcn, u64 lcn)
 	backup_bootsector = (lcn + 1)*csize >= full_device_size;
 	if (backup_bootsector) {
 		csize = full_device_size - lcn*csize;
-		if (csize < 0) {
+		if (csize < 0 || csize > INT_MAX) {
 			err_exit("Corrupted input, copy aborted");
 		}
 	}
 
 // need reading when not about to write ?
-	if (read_all(fd, buff, csize) == -1) {
+	if (read_all(fd, buff, (int)csize) == -1) {
 
 		if (errno != EIO) {
 			if (!errno && opt.restore_image)
@@ -858,7 +858,7 @@ static void copy_cluster(int rescue, u64 rescue_lcn, u64 lcn)
 	}
 
 	if ((!opt.metadata_image || wipe)
-	    && (write_all(&fd_out, buff, csize) == -1)) {
+	    && (write_all(&fd_out, buff, (int)csize) == -1)) {
 #ifndef NO_STATFS
 		int err = errno;
 		perr_printf("Write failed");
