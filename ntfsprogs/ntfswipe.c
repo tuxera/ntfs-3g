@@ -573,9 +573,13 @@ static s64 wipe_unused_fast(ntfs_volume *vol, int byte, enum action act)
 	}
 
 	for (i = 0; i < vol->nr_clusters; i+=64) {
-		blksize = vol->nr_clusters - i;
-		if (blksize > 64)
+		const s64 remaining_clusters = vol->nr_clusters - i;
+		if (remaining_clusters > 64) {
 			blksize = 64;
+		}
+		else {
+			blksize = (unsigned int)remaining_clusters;
+		}
 	   /* if all clusters in this block are used, ignore the block */
 		result = 0;
 		for (j = 0; j < blksize; j++) {
