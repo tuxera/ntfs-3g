@@ -62,6 +62,9 @@
 #ifdef HAVE_STDIO_H
 #include <stdio.h>
 #endif
+#ifdef HAVE_STDINT_H
+#include <stdint.h>
+#endif
 #ifdef HAVE_UNISTD_H
 #include <unistd.h>
 #endif
@@ -3194,8 +3197,14 @@ static int locatelogfile(CONTEXT *ctx)
 	if (log_ni) {
 		log_na = ntfs_attr_open(log_ni, AT_DATA, AT_UNNAMED, 0);
 		if (log_na) {
-			logfilesz = log_na->data_size;
-			err = 0;
+			if (log_na->data_size >= 0 &&
+					log_na->data_size <= UINT32_MAX) {
+				logfilesz = (u32)log_na->data_size;
+				err = 0;
+			}
+			else {
+				errno = EINVAL;
+			}
 		}
 	}
 	return (err);
