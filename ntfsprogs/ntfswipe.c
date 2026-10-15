@@ -2213,7 +2213,7 @@ int main(int argc, char *argv[])
 		npasses = opts.count;
 	}
 #ifdef HAVE_TIME_H
-	srandom(time(NULL));
+	srandom((unsigned int)time(NULL));
 #else
 	/* use a pointer as a pseudorandom value */
 	srandom((int)vol + npasses);
