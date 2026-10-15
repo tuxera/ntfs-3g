@@ -703,10 +703,10 @@ static char *unixname(const char *name)
  *		Extract small or big endian data from an array of bytes
  */
 
-static unsigned int get2l(const char *attr, int p)
+static u16 get2l(const char *attr, int p)
 {
 	int i;
-	unsigned int v;
+	u16 v;
 
 	v = 0;
 	for (i=0; i<2; i++)
@@ -714,10 +714,10 @@ static unsigned int get2l(const char *attr, int p)
 	return (v);
 }
 
-static unsigned long get4l(const char *attr, int p)
+static u32 get4l(const char *attr, int p)
 {
 	int i;
-	unsigned long v;
+	u32 v;
 
 	v = 0;
 	for (i=0; i<4; i++)
@@ -751,7 +751,7 @@ static u64 get8l(const char *attr, int p)
  *		Set small or big endian data into an array of bytes
  */
 
-static void set2l(char *p, unsigned int v)
+static void set2l(char *p, u16 v)
 {
 	int i;
 
@@ -759,7 +759,7 @@ static void set2l(char *p, unsigned int v)
 		p[i] = ((v >> 8*i) & 255);
 }
 
-static void set4l(char *p, unsigned long v)
+static void set4l(char *p, u32 v)
 {
 	int i;
 
@@ -954,7 +954,7 @@ static BOOL guess_dir(const char *attr)
  *   See http://msdn2.microsoft.com/en-us/library/aa379649.aspx
  */
 
-static void showsid(const char *attr, int off, const char *prefix, int level)
+static void showsid(const char *attr, u32 off, const char *prefix, int level)
 {
 	int cnt;
 	int i;
@@ -1113,18 +1113,18 @@ static void showsid(const char *attr, int off, const char *prefix, int level)
 	printf("%*c%shex S-%x-",-level,marker,prefix,attr[off] & 255);
 	printf("%llx",(long long)auth);
 	for (i=0; i<cnt; i++)
-		printf("-%lx",get4l(attr,off+8+4*i));
+		printf("-%lx", (unsigned long)get4l(attr, off + 8 + 4*i));
 	printf("\n");
 	printf("%*c%sdec S-%u-",-level,marker,prefix,attr[off] & 255);
 	printf("%llu",(long long)auth);
 	for (i=0; i<cnt; i++)
-		printf("-%lu",get4l(attr,off+8+4*i));
+		printf("-%lu", (unsigned long)get4l(attr, off + 8 + 4*i));
 	printf("\n");
 }
 
 static void showusid(const char *attr, int level)
 {
-	int off;
+	u32 off;
 	char marker;
 
 	if (cmd == CMD_BACKUP)
@@ -1211,7 +1211,8 @@ static void showownership(const char *attr)
 				printf("%s S-%d-",prefix,sid[0] & 255);
 			printf("%llu",(long long)auth);
 			for (i=0; i<cnt; i++)
-				printf("-%lu",get4l(sid,8+4*i));
+				printf("-%lu",
+					(unsigned long)get4l(sid, 8 + 4*i));
 #ifdef HAVE_WINDOWS_H
 			memcpy(sidcopy,sid,ntfs_sid_size((const SID*)sid));
 			accountsz = ACCOUNTSIZE;
@@ -4021,7 +4022,8 @@ static BOOL proposal(const char *name, const char *attr)
 			printf("user::");
 		printf("S-%d-%llu",attr[uoff] & 255,(long long)uauth);
 		for (i=0; i<ucnt; i++)
-			printf("-%lu",get4l(attr,uoff+8+4*i));
+			printf("-%lu",
+				(unsigned long)get4l(attr, uoff + 8 + 4*i));
 		printf("\n");
 		if (gid)
 			printf(":%d:",gid);
@@ -4029,12 +4031,14 @@ static BOOL proposal(const char *name, const char *attr)
 			printf(":group:");
 		printf("S-%d-%llu",attr[goff] & 255,(long long)gauth);
 		for (i=0; i<gcnt; i++)
-			printf("-%lu",get4l(attr,goff+8+4*i));
+			printf("-%lu",
+				(unsigned long)get4l(attr, goff + 8 + 4*i));
 		printf("\n");
 			/* generic rule, based on group */
 		printf("::S-%d-%llu",attr[goff] & 255,(long long)gauth);
 		for (i=0; i<gcnt-1; i++)
-			printf("-%lu",get4l(attr,goff+8+4*i));
+			printf("-%lu",
+				(unsigned long)get4l(attr, goff + 8 + 4*i));
 		printf("-10000\n");
 		printf("# -------------------- cut here -------------------\n");
 		if (!uid || !gid) {
