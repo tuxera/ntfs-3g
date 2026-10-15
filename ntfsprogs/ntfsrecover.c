@@ -3354,7 +3354,7 @@ static BOOL open_volume(CONTEXT *ctx, const char *device_name)
 		long long force_align;
 	} boot;
 	BOOL ok;
-	int got;
+	size_t got;
 
 	ok =FALSE;
 		/*
