@@ -324,7 +324,7 @@ static int resize_nonres_attr(MFT_RECORD *m, ATTR_RECORD *a, const u32 new_size)
 
 	old_size  = le32_to_cpu(a->length);
 	file_size = le32_to_cpu(m->bytes_in_use);
-	this_attr = p2n(a)-p2n(m);
+	this_attr = (int)(p2n(a)-p2n(m));
 	next_attr = this_attr + le32_to_cpu(a->length);
 	tail_size = file_size - next_attr;
 	ptr = (u8*) m;
