@@ -3231,6 +3231,15 @@ static BOOL getlogfiledata(CONTEXT *ctx, const char *boot)
 	ok = FALSE;
 	fseek(ctx->file,0L,2);
 	size = ftell(ctx->file);
+	if (size < 0 || size > UINT32_MAX) {
+		if (size < 0) {
+			printf("** Error getting file size.\n");
+		}
+		else {
+			printf("** Too large file.\n");
+		}
+		goto out;
+	}
 	rph = (const RESTART_PAGE_HEADER*)boot;
 	off = le16_to_cpu(rph->restart_area_offset);
 	/*
@@ -3265,7 +3274,7 @@ static BOOL getlogfiledata(CONTEXT *ctx, const char *boot)
 		clusterbits++;
 	printf("* Assuming cluster size %ld\n",(long)clustersz);
 	logfilelcn = 0;
-	logfilesz = size;
+	logfilesz = (u32)size;
 	if (optv)
 		printf("Log file size %lld bytes, cluster size %ld\n",
 			(long long)size, (long)clustersz);
