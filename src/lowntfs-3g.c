@@ -1720,7 +1720,7 @@ static void ntfs_fuse_read(fuse_req_t req, fuse_ino_t ino, size_t size,
 	ntfs_attr *na = NULL;
 	int res;
 	char *buf = (char*)NULL;
-	s64 total = 0;
+	size_t total = 0;
 	s64 max_read;
 
 	if (!size) {
@@ -1747,6 +1747,7 @@ static void ntfs_fuse_read(fuse_req_t req, fuse_ino_t ino, size_t size,
 		of = (struct open_file*)(long)fi->fh;
 		res = CALL_REPARSE_PLUGIN(ni, read, buf, size, offset, &of->fi);
 		if (res >= 0) {
+			total = (size_t)res;
 			goto stamps;
 		}
 #else /* DISABLE_PLUGINS */
@@ -1789,7 +1790,6 @@ static void ntfs_fuse_read(fuse_req_t req, fuse_ino_t ino, size_t size,
 		total += ret;
 	}
 ok:
-	res = total;
 #ifndef DISABLE_PLUGINS
 stamps :
 #endif /* DISABLE_PLUGINS */
@@ -1802,7 +1802,7 @@ exit:
 	if (res < 0)
 		fuse_reply_err(req, -res);
 	else
-		fuse_reply_buf(req, buf, res);
+		fuse_reply_buf(req, buf, total);
 	free(buf);
 }
 
