@@ -65,6 +65,9 @@
 #ifdef HAVE_LIMITS_H
 #include <limits.h>
 #endif
+#ifdef HAVE_STDINT_H
+#include <stdint.h>
+#endif
 #ifdef HAVE_LIBGEN_H
 #include <libgen.h>
 #endif
@@ -5006,8 +5009,14 @@ static int mkntfs_redirect(struct mkntfs_options *opts2)
 			goto done;
 		}
 	}
-	if (opts.cluster_size >= 0)
-		g_vol->cluster_size = opts.cluster_size;
+	if (opts.cluster_size > UINT32_MAX) {
+		ntfs_log_error("The cluster size is invalid.  It cannot be "
+				"above the range of a 32-bit number.\n");
+		goto done;
+	}
+	if (opts.cluster_size >= 0) {
+		g_vol->cluster_size = (u32)opts.cluster_size;
+	}
 	/* Length is in unicode characters. */
 	g_vol->upcase_len = ntfs_upcase_build_default(&g_vol->upcase);
 	/* Since Windows 8, there is a $Info stream in $UpCase */
