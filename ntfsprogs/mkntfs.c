@@ -2027,6 +2027,7 @@ static int add_attr_file_name(MFT_RECORD *m, const leMFT_REF parent_dir,
 	ntfs_attr_search_ctx *ctx;
 	STANDARD_INFORMATION *si;
 	FILE_NAME_ATTR *fn;
+	size_t file_name_length;
 	int i, fn_size;
 	ntfschar *uname;
 
@@ -2046,7 +2047,14 @@ static int add_attr_file_name(MFT_RECORD *m, const leMFT_REF parent_dir,
 	}
 	si = (STANDARD_INFORMATION*)((char*)ctx->attr +
 			le16_to_cpu(ctx->attr->value_offset));
-	i = (strlen(file_name) + 1) * sizeof(ntfschar);
+	file_name_length = strlen(file_name);
+	if(file_name_length > INT_MAX / sizeof(ntfschar) - 1 -
+			sizeof(FILE_NAME_ATTR)) {
+		ntfs_attr_put_search_ctx(ctx);
+		return -ENOMEM;
+	}
+
+	i = (int)((file_name_length + 1) * sizeof(ntfschar));
 	fn_size = sizeof(FILE_NAME_ATTR) + i;
 	fn = ntfs_malloc(fn_size);
 	if (!fn) {
@@ -3176,12 +3184,19 @@ static int create_hardlink_res(MFT_RECORD *m_parent, const leMFT_REF ref_parent,
 		const FILE_NAME_TYPE_FLAGS file_name_type)
 {
 	FILE_NAME_ATTR *fn;
+	size_t file_name_length;
 	int i, fn_size, idx_size;
 	INDEX_ENTRY *idx_entry_new;
 	ntfschar *uname;
 
 	/* Create the file_name attribute. */
-	i = (strlen(file_name) + 1) * sizeof(ntfschar);
+	file_name_length = strlen(file_name);
+	if (file_name_length > INT_MAX / sizeof(ntfschar) - 1 -
+			sizeof(FILE_NAME_ATTR)) {
+		return -ENAMETOOLONG;
+	}
+
+	i = (int)((file_name_length + 1) * sizeof(ntfschar));
 	fn_size = sizeof(FILE_NAME_ATTR) + i;
 	fn = ntfs_malloc(fn_size);
 	if (!fn)
@@ -3292,11 +3307,19 @@ static int create_hardlink(INDEX_BLOCK *idx, const leMFT_REF ref_parent,
 		const FILE_NAME_TYPE_FLAGS file_name_type)
 {
 	FILE_NAME_ATTR *fn;
+	size_t file_name_length;
 	int i, fn_size;
 	ntfschar *uname;
 
 	/* Create the file_name attribute. */
-	i = (strlen(file_name) + 1) * sizeof(ntfschar);
+	file_name_length = strlen(file_name);
+	if (file_name_length > INT_MAX / sizeof(ntfschar) - 1 -
+			sizeof(FILE_NAME_ATTR))
+	{
+		return -ENAMETOOLONG;
+	}
+
+	i = (int)((file_name_length + 1) * sizeof(ntfschar));
 	fn_size = sizeof(FILE_NAME_ATTR) + i;
 	fn = ntfs_malloc(fn_size);
 	if (!fn)
