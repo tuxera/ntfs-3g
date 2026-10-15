@@ -352,7 +352,7 @@ static VCN get_last_vcn(runlist *rl)
 	return res;
 }
 
-static u32 mft_bitmap_records;
+static s64 mft_bitmap_records;
 static u8 *mft_bitmap_buf;
 
 /**
@@ -363,7 +363,7 @@ static u8 *mft_bitmap_buf;
 static int mft_bitmap_load(ntfs_volume *rawvol)
 {
 	VCN vcn;
-	u32 mft_bitmap_length;
+	s64 mft_bitmap_length;
 
 	vcn = get_last_vcn(mft_bitmap_rl);
 	if (vcn<=LCN_EINVAL) {
@@ -373,12 +373,16 @@ static int mft_bitmap_load(ntfs_volume *rawvol)
 	}
 
 	mft_bitmap_length = vcn * rawvol->cluster_size;
+	if (mft_bitmap_length > SIZE_MAX) {
+		mft_bitmap_buf = NULL;
+		goto error;
+	}
 	mft_bitmap_records = 8 * mft_bitmap_length * rawvol->cluster_size /
 		rawvol->mft_record_size;
 
 	//printf("sizes: %d, %d.\n", mft_bitmap_length, mft_bitmap_records);
 
-	mft_bitmap_buf = (u8*)ntfs_malloc(mft_bitmap_length);
+	mft_bitmap_buf = (u8*)ntfs_malloc((size_t)mft_bitmap_length);
 	if (!mft_bitmap_buf)
 		goto error;
 	if (ntfs_rl_pread(rawvol, mft_bitmap_rl, 0, mft_bitmap_length,
