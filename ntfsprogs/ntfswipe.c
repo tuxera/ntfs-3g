@@ -227,9 +227,10 @@ static int parse_list(char *list, int **result)
 	memset(mem, 0xFF, (count+1) * sizeof(int));
 
 	for (ptr = list, i = 0; i < count; i++) {
+		long value;
 
 		end = NULL;
-		mem[i] = strtol(ptr, &end, 0);
+		value = strtol(ptr, &end, 0);
 
 		if (!end || (end == ptr) || ((*end != ',') && (*end != 0))) {
 			ntfs_log_error("Invalid list '%s'\n", list);
@@ -237,12 +238,13 @@ static int parse_list(char *list, int **result)
 			return 0;
 		}
 
-		if ((mem[i] < 0) || (mem[i] > 255)) {
+		if ((value < 0) || (value > 255)) {
 			ntfs_log_error("Bytes must be in range 0-255.\n");
 			free(mem);
 			return 0;
 		}
 
+		mem[i] = (int)value;
 		ptr = end + 1;
 	}
 
