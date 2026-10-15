@@ -2629,7 +2629,7 @@ static void close_inode_and_context(ntfs_attr_search_ctx *ctx)
 		ntfs_inode_close(ni);
 }
 
-static int check_bad_sectors(ntfs_volume *vol)
+static s64 check_bad_sectors(ntfs_volume *vol)
 {
 	ntfs_attr_search_ctx *ctx;
 	ntfs_attr *na;
