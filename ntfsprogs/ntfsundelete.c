@@ -2074,7 +2074,8 @@ static int undelete_file(ntfs_volume *vol, long long inode)
 			}
 
 			ntfs_log_verbose("File has resident data.\n");
-			if (write_data(fd, d->data, d->size_data) < d->size_data) {
+			if (write_data(fd, d->data, (u32)d->size_data) <
+					d->size_data) {
 				ntfs_log_perror("Write failed");
 				close(fd);
 				goto free;
