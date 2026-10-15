@@ -931,7 +931,14 @@ int ntfs_ucstombs(const ntfschar *ins, const int ins_len, char **outs,
 		return ntfs_utf16_to_utf8(ins, ins_len, outs, outs_len);
 #ifdef MB_CUR_MAX
 	if (!mbs) {
-		mbs_len = (ins_len + 1) * MB_CUR_MAX;
+		const size_t mbs_size = (ins_len + 1) * MB_CUR_MAX;
+
+		if (mbs_size > INT_MAX) {
+			errno = ENAMETOOLONG;
+			return -1;
+		}
+
+		mbs_len = (int)mbs_size;
 		mbs = ntfs_malloc(mbs_len);
 		if (!mbs)
 			return -1;
