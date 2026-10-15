@@ -3789,7 +3789,7 @@ static int copy_boot(expand_t *expand)
 	ntfs_volume *vol;
 	s64 mftmirr_lcn;
 	s64 written;
-	u32 boot_cnt;
+	s64 boot_cnt;
 	u32 hidden_sectors;
 	le32 hidden_sectors_le;
 	int res;
