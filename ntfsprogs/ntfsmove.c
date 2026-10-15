@@ -389,8 +389,8 @@ static runlist * find_unused(ntfs_volume *vol, s64 size, u64 loc
 {
 	const int bufsize = 8192;
 	u8 *buffer;
-	int clus;
-	int i;
+	s64 clus;
+	s64 i;
 	int curr = 0;
 	int count = 0;
 	s64 start = 0;
@@ -410,7 +410,8 @@ static runlist * find_unused(ntfs_volume *vol, s64 size, u64 loc
 	//ntfs_log_info("clus = %d\n", clus);
 
 	for (i = 0; i < clus; i++) {
-		int bytes_read, j;
+		s64 bytes_read;
+		int j;
 
 		bytes_read = ntfs_attr_pread(vol->lcnbmp_na, i*bufsize,
 				bufsize, buffer);
