@@ -3008,7 +3008,7 @@ static const struct BUFFER *read_restart(CONTEXT *ctx)
 	} else {
 		/* Reduced mode : rely on first restart page */
 		blockbits = BLOCKBITS;	/* Until the correct value is read */
-		blocksz = 1L << blockbits;
+		blocksz = ((u32)1) << blockbits;
 		buf = read_buffer(ctx,0);
 	}
 	if (buf) {
