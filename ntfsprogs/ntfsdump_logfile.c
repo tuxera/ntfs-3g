@@ -697,8 +697,9 @@ int main(int argc, char **argv)
 
 	buf_size = 64 * 1024 * 1024;
 
-	if (logfile.data_size <= buf_size)
-		buf_size = logfile.data_size;
+	if ((u64)logfile.data_size <= (u64)buf_size) {
+		buf_size = (int)logfile.data_size;
+	}
 	else
 		ntfs_log_error("Warning: $LogFile is too big.  "
 			"Only analysing the first 64MiB.\n");
