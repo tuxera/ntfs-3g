@@ -677,7 +677,7 @@ static off_t tellin(int in)
 
 static int io_all(void *fd, void *buf, int count, int do_write)
 {
-	int i;
+	s64 i;
 	struct ntfs_device *dev = fd;
 
 	while (count > 0) {
@@ -702,11 +702,14 @@ static int io_all(void *fd, void *buf, int count, int do_write)
 		if (i < 0) {
 			if (errno != EAGAIN && errno != EINTR)
 				return -1;
+		} else if (i > count) {
+			errno = EINVAL;
+			return -1;
 		} else if (i == 0 && !do_write && opt.restore_image) {
 			return -1;
 		} else {
-			count -= i;
-			buf = i + (char *) buf;
+			count -= (int)i;
+			buf = ((int) i) + (char *) buf;
 		}
 	}
 	return 0;
