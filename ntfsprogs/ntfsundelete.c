@@ -72,6 +72,9 @@
 #ifdef HAVE_REGEX_H
 #include <regex.h>
 #endif
+#ifdef HAVE_STDINT_H
+#include <stdint.h>
+#endif
 
 #if !defined(REG_NOERROR) || (REG_NOERROR != 0)
 #define REG_NOERROR 0
@@ -118,7 +121,7 @@ typedef struct
 static short	with_regex;			/* Flag  Regular expression available */
 static short	avoid_duplicate_printing;	/* Flag  No duplicate printing of file infos */
 static range	*ranges;			/* Array containing all Inode-Ranges for undelete */
-static long	nr_entries;			/* Number of range entries */
+static size_t	nr_entries;			/* Number of range entries */
 
 #ifdef HAVE_WINDOWS_H
 /*
@@ -276,11 +279,12 @@ static void regfree(regex_t *re)
  *
  * Parses the optarg after parameter -u for valid ranges
  *
- * Return: Number of correct inode specifications or -1 for error
+ * Return: 0 on success or -1 on error
  */
 static int parse_inode_arg(void)
 {
-	int p;
+	size_t p;
+	unsigned long arg;
 	u32 range_begin;
 	u32 range_end;
 	u32 range_temp;
@@ -311,14 +315,18 @@ static int parse_inode_arg(void)
 	/* loop */
 	while ((opt_arg_end1 != opt_arg_end2) && (p > 0)) {
 		/* Try to get inode */
-		inode = strtoul(opt_arg_ptr, &opt_arg_end1, 0);
+		arg = strtoul(opt_arg_ptr, &opt_arg_end1, 0);
 		p--;
 
 		/* invalid char at begin */
-		if ((opt_arg_ptr == opt_arg_end1) || (opt_arg_ptr == opt_arg_end2)) {
+		if ((opt_arg_ptr == opt_arg_end1) ||
+				(opt_arg_ptr == opt_arg_end2) ||
+				(arg > UINT32_MAX)) {
 			ntfs_log_error("ERROR: Invalid Number: %s\n", opt_arg_ptr);
 			return (-1);
 		}
+
+		inode = (u32)arg;
 
 		/* RANGE - Check for range */
 		if (opt_arg_end1[0] == '-') {
@@ -332,11 +340,15 @@ static int parse_inode_arg(void)
 			range_begin = inode;
 
 			/* get count */
-			range_end = strtoul(opt_arg_end1, &opt_arg_temp, 0);
-			if (opt_arg_temp == opt_arg_end1) {
+			arg = strtoul(opt_arg_end1, &opt_arg_temp, 0);
+			if ((opt_arg_temp == opt_arg_end1) ||
+					(arg > UINT32_MAX))
+			{
 				ntfs_log_error("ERROR: Invalid Number: %s\n", opt_arg_temp);
 				return (-1);
 			}
+
+			range_end = (u32)arg;
 
 			/* check for correct values */
 			if (range_begin > range_end) {
@@ -374,7 +386,7 @@ static int parse_inode_arg(void)
 			nr_entries++;
 		}
 	}
-	return (nr_entries);
+	return (0);
 }
 
 /**
@@ -2434,7 +2446,7 @@ free:
 static int handle_undelete(ntfs_volume *vol)
 {
 	int result = 1;
-	int i;
+	size_t i;
 	unsigned long long	inode;
 
 	/* Check whether (an) inode(s) was specified or at least a regex! */
