@@ -186,7 +186,7 @@ struct UPCASEINFO {
 static u8		  *g_buf		  = NULL;
 static int		   g_mft_bitmap_byte_size = 0;
 static u8		  *g_mft_bitmap		  = NULL;
-static int		   g_lcn_bitmap_byte_size = 0;
+static s64		   g_lcn_bitmap_byte_size = 0;
 static long		   g_dynamic_buf_size	  = 0;
 static u8		  *g_dynamic_buf	  = NULL;
 static struct UPCASEINFO  *g_upcaseinfo		  = NULL;
@@ -3887,8 +3887,9 @@ static BOOL mkntfs_initialize_bitmaps(void)
 	g_lcn_bitmap_byte_size = (g_lcn_bitmap_byte_size + 7) & ~7;
 	i = (g_lcn_bitmap_byte_size + g_vol->cluster_size - 1) &
 			~(g_vol->cluster_size - 1);
-	ntfs_log_debug("g_lcn_bitmap_byte_size = %i, allocated = %llu\n",
-			g_lcn_bitmap_byte_size, (unsigned long long)i);
+	ntfs_log_debug("g_lcn_bitmap_byte_size = %lld, allocated = %llu\n",
+			(long long)g_lcn_bitmap_byte_size,
+			(unsigned long long)i);
 	g_dynamic_buf_size = mkntfs_get_page_size();
 	g_dynamic_buf = (u8*)ntfs_calloc(g_dynamic_buf_size);
 	if (!g_dynamic_buf)
@@ -3898,7 +3899,7 @@ static BOOL mkntfs_initialize_bitmaps(void)
 	 * must be set. This region also encompasses the backup boot sector.
 	 */
 	if (!bitmap_allocate(g_vol->nr_clusters,
-		    ((s64)g_lcn_bitmap_byte_size << 3) - g_vol->nr_clusters))
+		    (g_lcn_bitmap_byte_size << 3) - g_vol->nr_clusters))
 		return (FALSE);
 	/*
 	 * Mft size is 27 (NTFS 3.0+) mft records or one cluster, whichever is
