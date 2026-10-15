@@ -104,7 +104,7 @@ static int fstrim_clusters(ntfs_volume *vol, LCN lcn, s64 length)
 	return 0;
 }
 
-static int read_line(const char *path, char *line, size_t max_bytes)
+static int read_line(const char *path, char *line, int max_bytes)
 {
 	FILE *fp;
 
@@ -125,7 +125,7 @@ static int read_u64(const char *path, u64 *n)
 	char line[64];
 	int ret;
 
-	ret = read_line(path, line, sizeof line);
+	ret = read_line(path, line, sizeof(line));
 	if (ret)
 		return ret;
 	if (sscanf(line, "%" SCNu64, n) != 1)
