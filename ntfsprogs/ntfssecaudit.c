@@ -4402,7 +4402,7 @@ static BOOL showmounted(const char *fullname)
 	struct POSIX_SECURITY *pxdesc;
 #endif /* POSIXACLS */
 	BOOL mapped;
-	int attrsz;
+	ssize_t attrsz;
 	int mode;
 	uid_t uid;
 	gid_t gid;
@@ -4419,18 +4419,19 @@ static BOOL showmounted(const char *fullname)
 		printf("\n");
 
 		attrsz = ntfs_getxattr(fullname,"system.ntfs_acl",attr,MAXATTRSZ);
-		if (attrsz > 0) {
+		if ((size_t)attrsz < INT_MAX) {
 			if (opt_v) {
-				hexdump(attr,attrsz,8);
+				hexdump(attr, (int)attrsz, 8);
 				printf("Computed hash : 0x%08lx\n",
-					(unsigned long)hash((le32*)attr,attrsz));
+					(unsigned long)hash((le32*)attr,
+						(int)attrsz));
 			}
 			if (ntfs_getxattr(fullname,"system.ntfs_attrib",&attrib,4) != 4) {
 				printf("** Could not get file attrib\n");
 				errors++;
 			} else
 				printf("Windows attrib : 0x%x\n",(int)attrib);
-			if (ntfs_valid_descr(attr,attrsz)) {
+			if (ntfs_valid_descr(attr, (int)attrsz)) {
 				mapped = !local_build_mapping(context.mapping,fullname);
 #if POSIXACLS
 				if (mapped) {
@@ -4499,7 +4500,7 @@ static BOOL processmounted(const char *fullname)
 
 	static char attr[MAXATTRSZ];
 	struct stat st;
-	int attrsz;
+	ssize_t attrsz;
 	BOOL err;
 
 	err = FALSE;
@@ -4508,13 +4509,14 @@ static BOOL processmounted(const char *fullname)
 	else
 	if (!stat(fullname,&st)) {
 		attrsz = ntfs_getxattr(fullname,"system.ntfs_acl",attr,MAXATTRSZ);
-		if (attrsz > 0) {
+		if ((size_t)attrsz < INT_MAX) {
 			if (opt_v) {
-				hexdump(attr,attrsz,8);
+				hexdump(attr, (int)attrsz, 8);
 				printf("Computed hash : 0x%08lx\n",
-					(unsigned long)hash((le32*)attr,attrsz));
+					(unsigned long)hash((le32*)attr,
+						(int)attrsz));
 			}
-			if (ntfs_valid_descr(attr,attrsz)) {
+			if (ntfs_valid_descr(attr, (int)attrsz)) {
 				err = proposal(fullname, attr);
 			} else {
 				printf("*** Descriptor fails sanity check\n");
