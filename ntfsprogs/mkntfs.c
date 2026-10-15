@@ -3762,8 +3762,8 @@ static BOOL mkntfs_override_vol_params(ntfs_volume *vol)
 		/* Before Windows 10 Creators, the limit was 128 */
 	if (vol->cluster_size > 4096 * (u32)opts.sector_size) {
 		ntfs_log_error("The cluster size is invalid.  It cannot be "
-				"more that 4096 times the size of the sector "
-				"size.\n");
+				"larger than 4096 times the size of a "
+				"sector.\n");
 		return FALSE;
 	}
 	if (vol->cluster_size > NTFS_MAX_CLUSTER_SIZE) {
