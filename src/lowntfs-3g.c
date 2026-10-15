@@ -3238,7 +3238,7 @@ static void ntfs_fuse_ioctl(fuse_req_t req __attribute__((unused)),
 {
 	ntfs_inode *ni;
 	char *buf = (char*)NULL;
-	int bufsz;
+	size_t bufsz;
 	int ret = 0;
 
 	if (flags & FUSE_IOCTL_COMPAT) {
