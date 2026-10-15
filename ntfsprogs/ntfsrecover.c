@@ -2440,7 +2440,7 @@ static TRISTATE enqueue_action(CONTEXT *ctx, const LOG_RECORD *logr,
 
 static void showheadrcrd(u32 blk, const RECORD_PAGE_HEADER *rph)
 {
-	s32 diff;
+	s64 diff;
 
 	if (optv) {
 		printf("magic              %08lx\n",
@@ -2455,9 +2455,9 @@ static void showheadrcrd(u32 blk, const RECORD_PAGE_HEADER *rph)
 		else {
 			diff = sle64_to_cpu(rph->copy.last_lsn) - synced_lsn;
 			printf("last_lsn           %016llx"
-				" (synced%s%ld)\n",
+				" (synced%s%lld)\n",
 				(long long)sle64_to_cpu(rph->copy.last_lsn),
-				(diff < 0 ? "" : "+"),(long)diff);
+				(diff < 0 ? "" : "+"), (long long)diff);
 		}
 		printf("flags              %08lx\n",
 			(long)le32_to_cpu(rph->flags));
@@ -2472,9 +2472,9 @@ static void showheadrcrd(u32 blk, const RECORD_PAGE_HEADER *rph)
 			(int)le16_to_cpu(rph->reserved[1]),
 			(int)le16_to_cpu(rph->reserved[2]));
 		diff = sle64_to_cpu(rph->last_end_lsn) - synced_lsn;
-		printf("last_end_lsn       %016llx (synced%s%ld)\n",
+		printf("last_end_lsn       %016llx (synced%s%lld)\n",
 			(long long)sle64_to_cpu(rph->last_end_lsn),
-			(diff < 0 ? "" : "+"),(long)diff);
+			(diff < 0 ? "" : "+"), (long long)diff);
 		printf("usn                %04x\n",
 			(int)getle16(rph,le16_to_cpu(rph->usa_ofs)));
 		printf("\n");
