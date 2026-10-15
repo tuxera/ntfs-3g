@@ -3271,7 +3271,7 @@ static u8 *get_mft_bitmap(expand_t *expand)
 	ntfs_volume *vol;
 	runlist_element *rl;
 	runlist_element *prl;
-	u32 bitmap_size;
+	s64 bitmap_size;
 	BOOL ok;
 
 	expand->mft_bitmap = (u8*)NULL;
