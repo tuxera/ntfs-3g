@@ -3301,9 +3301,16 @@ static BOOL getvolumedata(CONTEXT *ctx, char *boot)
 	ok = FALSE;
 	rest = (const RESTART_AREA*)NULL;
 	if (ctx->vol) {
+		s64 mftcnt64;
+
 		getboot(boot);
 		mftlcn = ctx->vol->mft_lcn;
-		mftcnt = ctx->vol->mft_na->data_size/mftrecsz;
+		mftcnt64 = ctx->vol->mft_na->data_size / mftrecsz;
+		if (mftcnt64 < 0 || mftcnt64 > UINT32_MAX) {
+			fprintf(stderr,"** Too large MFT data attribute\n");
+			goto out;
+		}
+		mftcnt = (u32)mftcnt64;
 		if (!locatelogfile(ctx))
 			ok = TRUE;
 		else {
