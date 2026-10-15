@@ -237,7 +237,7 @@ static ntfs_inode *ntfs_inode_real_open(ntfs_volume *vol, const MFT_REF mref)
 				"%lld", (long long)l, (long long)MREF(mref));
 		goto put_err_out;
 	}
-	ni->attr_list_size = l;
+	ni->attr_list_size = (u32)l;
 	ni->attr_list = ntfs_malloc(ni->attr_list_size);
 	if (!ni->attr_list)
 		goto put_err_out;
