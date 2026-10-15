@@ -1828,9 +1828,9 @@ err:
 	return NULL;
 }
 
-static int read_all(struct ntfs_device *dev, void *buf, int count)
+static int read_all(struct ntfs_device *dev, void *buf, s64 count)
 {
-	int i;
+	s64 i;
 
 	while (count > 0) {
 
@@ -1850,9 +1850,9 @@ static int read_all(struct ntfs_device *dev, void *buf, int count)
 	return 0;
 }
 
-static int write_all(struct ntfs_device *dev, void *buf, int count)
+static int write_all(struct ntfs_device *dev, void *buf, s64 count)
 {
-	int i;
+	s64 i;
 
 	while (count > 0) {
 
