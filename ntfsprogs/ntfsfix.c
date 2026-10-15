@@ -878,7 +878,7 @@ static BOOL attrlist_selfloc_condition(struct MFT_SELF_LOCATED *selfloc)
 	runlist_element *rl;
 	VCN vcn;
 	leVCN levcn;
-	u32 length;
+	s64 length;
 	int ok;
 
 	ok = FALSE;
