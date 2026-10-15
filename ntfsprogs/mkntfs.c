@@ -4991,7 +4991,7 @@ static int mkntfs_redirect(struct mkntfs_options *opts2)
 		goto done;
 	}
 	/* Initialize the random number generator with the current time. */
-	srandom(sle64_to_cpu(mkntfs_time())/10000000);
+	srandom((unsigned int)(sle64_to_cpu(mkntfs_time()) / 10000000));
 	/* Allocate and initialize ntfs_volume structure g_vol. */
 	g_vol = ntfs_volume_alloc();
 	if (!g_vol) {
