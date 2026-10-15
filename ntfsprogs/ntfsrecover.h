@@ -104,7 +104,7 @@ struct ATTR {
 	le32 type;
 	u16 key;
 	u16 namelen;
-	le16 name[1];
+	le16 name[NTFS_FLEXIBLE_ARRAY];
 } ;
 
 extern u32 clustersz;

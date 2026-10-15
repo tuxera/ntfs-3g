@@ -282,7 +282,7 @@ struct ATTR *getattrentry(unsigned int key, unsigned int lth)
 			struct ATTR *tmp;
 
 			tmp = (struct ATTR*)realloc(pa,
-					sizeof(struct ATTR) + lth);
+					sizeof(struct ATTR) + 1 + lth);
 			if (tmp) {
 				pa = tmp;
 				attrtable[low] = pa;
@@ -292,12 +292,12 @@ struct ATTR *getattrentry(unsigned int key, unsigned int lth)
 		mid = low + 1;
 		if (!low && attrcount && (attrtable[0]->key > key))
 			mid = 0;
-		pa = (struct ATTR*)malloc(sizeof(struct ATTR) + lth);
+		pa = (struct ATTR*)malloc(sizeof(struct ATTR) + 1 + lth);
 		if (pa) {
 			if (attrcount++) {
 				old = attrtable;
 				attrtable = (struct ATTR**)realloc(attrtable,
-					attrcount*sizeof(struct ATTR*));
+					attrcount * sizeof(struct ATTR*) + 1);
 				if (attrtable) {
 					high = attrcount;
 					while (--high > mid)
