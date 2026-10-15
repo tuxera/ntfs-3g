@@ -336,10 +336,17 @@ static int parse_options(int argc, char *argv[])
 			break;
 		case 'c':
 			if (opts.count == 1) {
+				long value;
+
 				end = NULL;
-				opts.count = strtol(optarg, &end, 0);
-				if (end && *end)
+				value = strtol(optarg, &end, 0);
+				if (end && *end) {
 					err++;
+				} else if (value < INT_MIN || value > INT_MAX) {
+					err++;
+				} else {
+					opts.count = (int)value;
+				}
 			} else {
 				err++;
 			}
