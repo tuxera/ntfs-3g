@@ -66,6 +66,41 @@ int ntfs_log_redirect(const char *function, const char *file, int line,
 	u32 level, void *data, const char *format, ...)
 	__attribute__((format(printf, 6, 7)));
 
+#if defined(__STDC__) && defined(__STDC_VERSION__)
+#if __STDC_VERSION__ >= 199901L
+static inline int ntfs_log_do_nop(const char *function, const char *file,
+		int line, u32 level, void *data, const char *format, ...)
+		__attribute__((format(printf, 6, 7)));
+
+static inline int ntfs_log_do_nop(const char *function, const char *file,
+		int line, u32 level, void *data, const char *format, ...)
+{
+	(void) function;
+	(void) file;
+	(void) line;
+	(void) level;
+	(void) data;
+	(void) format;
+
+	return 0;
+}
+
+#define NTFS_LOG_NOP_INLINE
+#endif /* __STDC_VERSION__ >= 199901L */
+#endif /* defined(__STDC__) && defined(__STDC_VERSION__) */
+
+/**
+ * No-op log handler used for static checking of debug/trace log messages when
+ * they are disabled at compile time.
+ */
+#ifdef NTFS_LOG_NOP_INLINE
+#define ntfs_log_nop(function, file, line, level, data, ...) \
+	ntfs_log_do_nop(function, file, line, level, data, __VA_ARGS__)
+#else
+#define ntfs_log_nop(function, file, line, level, data, ...) \
+	do {} while(0)
+#endif /* defined(NTFS_LOG_NOP_INLINE) ... */
+
 /* Logging levels - Determine what gets logged */
 #define NTFS_LOG_LEVEL_DEBUG	(1 <<  0) /* x = 42 */
 #define NTFS_LOG_LEVEL_TRACE	(1 <<  1) /* Entering function x() */
@@ -108,10 +143,10 @@ int ntfs_log_redirect(const char *function, const char *file, int line,
 #define ntfs_log_enter(FORMAT, ARGS...) ntfs_log_redirect(__FUNCTION__,__FILE__,__LINE__,NTFS_LOG_LEVEL_ENTER,NULL,FORMAT,##ARGS)
 #define ntfs_log_leave(FORMAT, ARGS...) ntfs_log_redirect(__FUNCTION__,__FILE__,__LINE__,NTFS_LOG_LEVEL_LEAVE,NULL,FORMAT,##ARGS)
 #else
-#define ntfs_log_debug(FORMAT, ARGS...)do {} while (0)
-#define ntfs_log_trace(FORMAT, ARGS...)do {} while (0)
-#define ntfs_log_enter(FORMAT, ARGS...)do {} while (0)
-#define ntfs_log_leave(FORMAT, ARGS...)do {} while (0)
+#define ntfs_log_debug(FORMAT, ARGS...) ntfs_log_nop(__FUNCTION__,__FILE__,__LINE__,NTFS_LOG_LEVEL_DEBUG,NULL,FORMAT,##ARGS)
+#define ntfs_log_trace(FORMAT, ARGS...) ntfs_log_nop(__FUNCTION__,__FILE__,__LINE__,NTFS_LOG_LEVEL_TRACE,NULL,FORMAT,##ARGS)
+#define ntfs_log_enter(FORMAT, ARGS...) ntfs_log_nop(__FUNCTION__,__FILE__,__LINE__,NTFS_LOG_LEVEL_ENTER,NULL,FORMAT,##ARGS)
+#define ntfs_log_leave(FORMAT, ARGS...) ntfs_log_nop(__FUNCTION__,__FILE__,__LINE__,NTFS_LOG_LEVEL_LEAVE,NULL,FORMAT,##ARGS)
 #endif /* DEBUG */
 
 void ntfs_log_early_error(const char *format, ...)
