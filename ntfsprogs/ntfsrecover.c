@@ -142,8 +142,8 @@ u64 synced_lsn;
 u64 latest_lsn;
 u64 restart_lsn;
 u64 offset_mask; /* block number in an lsn */
-unsigned long firstblk; /* first block to dump (option -r) */
-unsigned long lastblk;  /* last block to dump (option -r) */
+u32 firstblk; /* first block to dump (option -r) */
+u32 lastblk;  /* last block to dump (option -r) */
 u64 firstlcn; /* first block to dump (option -c) */
 u64 lastlcn;  /* last block to dump (option -c) */
 BOOL optb; /* show the log backward */
@@ -4324,17 +4324,26 @@ static BOOL getoptions(int argc, char *argv[])
 			}
 			break;
 		}
-		case 'r' :
-			firstblk = strtoul(optarg, &endptr, 0);
-			lastblk = firstblk;
+		case 'r' : {
+			unsigned long value1;
+			unsigned long value2;
+
+			value1 = strtoul(optarg, &endptr, 0);
+			value2 = value1;
 			if (*endptr == '-')
-				lastblk = strtoul(++endptr, &endptr, 0);
-			if (*endptr || (lastblk < firstblk)) {
+				value2 = strtoul(++endptr, &endptr, 0);
+			if (*endptr || (value1 > UINT32_MAX) ||
+					(value2 > UINT32_MAX) ||
+					(value2 < value1)) {
 				fprintf(stderr,"Bad log block range\n");
 				err = TRUE;
-			} else
+			} else {
+				firstblk = (u32)value1;
+				lastblk = (u32)value2;
 				optr = TRUE;
+			}
 			break;
+		}
 		case 's':
 			opts++;
 			break;
