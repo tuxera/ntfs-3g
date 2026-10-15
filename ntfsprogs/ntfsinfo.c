@@ -2337,7 +2337,7 @@ static void ntfs_dump_attr_property_set(ATTR_RECORD *attr __attribute__((unused)
 	/* TODO */
 }
 
-static void ntfs_hex_dump(void *buf,unsigned int length);
+static void ntfs_hex_dump(void *buf, s64 length);
 
 /**
  * ntfs_dump_attr_logged_utility_stream()
@@ -2363,39 +2363,39 @@ static void ntfs_dump_attr_logged_utility_stream(ATTR_RECORD *attr,
 /**
  * ntfs_hex_dump
  */
-static void ntfs_hex_dump(void *buf,unsigned int length)
+static void ntfs_hex_dump(void *buf, s64 length)
 {
-	unsigned int i=0;
-	while (i<length) {
-		unsigned int j;
+	s64 i = 0;
+	while (i < length) {
+		s64 j;
 
 		/* line start */
-		printf("\t%04X  ",i);
+		printf("\t%04llX  ", (long long)i);
 
 		/* hex content */
-		for (j=i;(j<length) && (j<i+16);j++) {
+		for (j = i; (j < length) && (j < i + 16); j++) {
 			unsigned char c = *((char *)buf + j);
-			printf("%02hhX ",c);
+			printf("%02hhX ", c);
 		}
 
 		/* realign */
-		for (;j<i+16;j++) {
+		for (; j < i + 16; j++) {
 			printf("   ");
 		}
 
 		/* char content */
-		for (j=i;(j<length) && (j<i+16);j++) {
+		for (j = i; (j < length) && (j < i + 16); j++) {
 			unsigned char c = *((char *)buf + j);
 			/* display unprintable chars as '.' */
-			if ((c<32) || (c>126)) {
+			if ((c < 32) || (c > 126)) {
 				c = '.';
 			}
-			printf("%c",c);
+			printf("%c", c);
 		}
 
 		/* end line */
 		printf("\n");
-		i=j;
+		i = j;
 	}
 }
 
