@@ -2190,7 +2190,7 @@ static int add_attr_data(MFT_RECORD *m, const char *name, const u32 name_len,
 				WRITE_STANDARD);
 	else
 		err = insert_resident_attr_in_mft_record(m, AT_DATA, name,
-				name_len, ic, flags, 0, val, val_len);
+				name_len, ic, flags, 0, val, (u32)val_len);
 
 	if (err < 0)
 		ntfs_log_error("add_attr_data failed: %s\n", strerror(-err));
