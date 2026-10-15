@@ -996,11 +996,11 @@ int main(int argc, char *argv[])
 	if ((out->mrec->flags & MFT_RECORD_IS_DIRECTORY) && !opts.inode) {
 		char *filename;
 		char *overwrite_filename;
-		int overwrite_filename_len;
+		size_t overwrite_filename_len;
 		ntfs_inode *ni;
 		ntfs_inode *dir_ni;
-		int filename_len;
-		int dest_dirname_len;
+		size_t filename_len;
+		size_t dest_dirname_len;
 
 		filename = basename(opts.src_file);
 		dir_ni = out;
@@ -1009,8 +1009,8 @@ int main(int argc, char *argv[])
 		overwrite_filename_len = filename_len+dest_dirname_len + 2;
 		overwrite_filename = malloc(overwrite_filename_len);
 		if (!overwrite_filename) {
-			ntfs_log_perror("ERROR: Failed to allocate %i bytes "
-					"memory for the overwrite filename",
+			ntfs_log_perror("ERROR: Failed to allocate %zu bytes"
+					"of memory for the overwrite filename",
 					overwrite_filename_len);
 			ntfs_inode_close(out);
 			goto close_src;
