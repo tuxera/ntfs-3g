@@ -2211,13 +2211,13 @@ BOOL within_lcn_range(const LOG_RECORD *logr)
 
 static void showlogr(CONTEXT *ctx, int k, const LOG_RECORD *logr)
 {
-	s32 diff;
+	s64 diff;
 
 	if (optv && (!optc || within_lcn_range(logr))) {
 		diff = sle64_to_cpu(logr->this_lsn) - synced_lsn;
-		printf("this_lsn               %016llx (synced%s%ld) %s\n",
+		printf("this_lsn               %016llx (synced%s%lld) %s\n",
 			(long long)sle64_to_cpu(logr->this_lsn),
-			(diff < 0 ? "" : "+"),(long)diff,
+			(diff < 0 ? "" : "+"), (long long)diff,
 			commitment(diff + synced_lsn));
 		printf("client_previous_lsn    %016llx\n",
 			(long long)sle64_to_cpu(logr->client_previous_lsn));
@@ -2237,8 +2237,8 @@ static void showlogr(CONTEXT *ctx, int k, const LOG_RECORD *logr)
 			(int)le16_to_cpu(logr->log_record_flags));
 		printf("reserved1              %04x %04x %04x\n",
 			(int)le16_to_cpu(logr->reserved_or_alignment[0]),
-		(int)le16_to_cpu(logr->reserved_or_alignment[1]),
-		(int)le16_to_cpu(logr->reserved_or_alignment[2]));
+			(int)le16_to_cpu(logr->reserved_or_alignment[1]),
+			(int)le16_to_cpu(logr->reserved_or_alignment[2]));
 		detaillogr(ctx, logr);
 	}
 	if (optt) {
