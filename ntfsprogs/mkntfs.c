@@ -2154,7 +2154,7 @@ static int add_attr_sd(MFT_RECORD *m, const u8 *sd, const s64 sd_len)
 		err = insert_resident_attr_in_mft_record(m,
 				AT_SECURITY_DESCRIPTOR, NULL, 0,
 				CASE_SENSITIVE, const_cpu_to_le16(0), 0, sd,
-				sd_len);
+				(u32)sd_len);
 	if (err < 0)
 		ntfs_log_error("add_attr_sd failed: %s\n", strerror(-err));
 	return err;
