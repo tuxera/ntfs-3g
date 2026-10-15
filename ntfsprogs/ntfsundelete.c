@@ -1858,12 +1858,12 @@ static ssize_t write_data(int fd, const char *buffer,
  *
  * Return:  n  Length of the allocated name
  */
-static int create_pathname(const char *dir, const char *name,
-	const char *stream, char *buffer, int bufsize)
+static size_t create_pathname(const char *dir, const char *name,
+	const char *stream, char *buffer, size_t bufsize)
 {
 	struct stat st;
 	int s;
-	int len;
+	size_t len;
 	int suffix;
 
 	if (!name)
