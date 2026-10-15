@@ -470,9 +470,10 @@ static void usage(void)
 static int transform(const char *pattern, char **regex)
 {
 	char *result;
-	int length, i;
+	size_t length;
+	size_t i;
 #ifdef HAVE_REGEX_H
-	int j;
+	size_t j;
 #endif
 
 	if (!pattern || !regex)
