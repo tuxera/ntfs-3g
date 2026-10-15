@@ -324,9 +324,9 @@ static void signal_handler(int arg __attribute__((unused)))
  *		or -1 if there are no more '0's
  */
 
-static int next_zero(struct ALLOC_CONTEXT *alctx, s32 bufpos, s32 count)
+static s64 next_zero(struct ALLOC_CONTEXT *alctx, s64 bufpos, s64 count)
 {
-	s32 index;
+	s64 index;
 	unsigned int q,b;
 
 	index = -1;
@@ -356,9 +356,9 @@ static int next_zero(struct ALLOC_CONTEXT *alctx, s32 bufpos, s32 count)
  *		or -1 if there are no more '1's
  */
 
-static int next_one(struct ALLOC_CONTEXT *alctx, s32 bufpos, s32 count)
+static s64 next_one(struct ALLOC_CONTEXT *alctx, s64 bufpos, s64 count)
 {
-	s32 index;
+	s64 index;
 	unsigned int q,b;
 
 	index = -1;
@@ -427,7 +427,7 @@ static int run_alloc(struct ALLOC_CONTEXT *alctx, s32 count)
  *		-1 otherwise, with errno set accordingly
  */
 
-static int merge_run(struct ALLOC_CONTEXT *alctx, s64 lcn, s32 count)
+static int merge_run(struct ALLOC_CONTEXT *alctx, s64 lcn, s64 count)
 {
 	s64 excess;
 	BOOL replace;
@@ -509,10 +509,10 @@ static int merge_run(struct ALLOC_CONTEXT *alctx, s64 lcn, s32 count)
 static enum STEP examine_buf(struct ALLOC_CONTEXT *alctx, s64 pos, s64 br,
 			enum STEP step)
 {
-	s32 count;
+	s64 count;
 	s64 offbuf; /* first bit available in buf */
-	s32 bufpos; /* bit index in buf */
-	s32 index;
+	s64 bufpos; /* bit index in buf */
+	s64 index;
 
 	bufpos = pos & ((alctx->vol->cluster_size << 3) - 1);
 	offbuf = pos - bufpos;
