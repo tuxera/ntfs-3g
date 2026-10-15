@@ -607,7 +607,7 @@ static void generate_serial_number(void) {
 	u64 sn;
 
 		/* different values for parallel processes */
-	srandom(time((time_t*)NULL) ^ (getpid() << 16));
+	srandom((unsigned int) (time((time_t*)NULL) ^ (getpid() << 16)));
 	sn = ((u64)random() << 32) | ((u64)random() & 0xffffffff);
 	volume_serial_number = cpu_to_le64(sn);
 }
