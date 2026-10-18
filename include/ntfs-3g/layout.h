@@ -2018,8 +2018,7 @@ typedef struct {
  * NOTE: Present only in FILE_Volume.
  */
 typedef struct {
-	ntfschar name[NTFS_FLEXIBLE_ARRAY];
-				/* The name of the volume in Unicode. */
+	ntfschar name[0];	/* The name of the volume in Unicode. */
 } __attribute__((__packed__)) VOLUME_NAME;
 
 /**
@@ -2060,7 +2059,7 @@ typedef struct {
  * Data contents of a file (i.e. the unnamed stream) or of a named stream.
  */
 typedef struct {
-	u8 data[NTFS_FLEXIBLE_ARRAY]; /* The file's data contents. */
+	u8 data[0];		/* The file's data contents. */
 } __attribute__((__packed__)) DATA_ATTR;
 
 /**
@@ -2407,7 +2406,7 @@ typedef struct {
  * number of clusters in the index allocation attribute.
  */
 typedef struct {
-	u8 bitmap[NTFS_FLEXIBLE_ARRAY];	/* Array of bits. */
+	u8 bitmap[0];			/* Array of bits. */
 } __attribute__((__packed__)) BITMAP_ATTR;
 
 /**
@@ -2715,7 +2714,7 @@ typedef struct {
 						/* Marker for offsetof(). */
 		} __attribute__((__packed__));
 		/* For symbolic links. */
-		ntfschar target[NTFS_FLEXIBLE_ARRAY];
+		ntfschar target[0];
 	} __attribute__((__packed__));
 } __attribute__((__packed__)) INTX_FILE;
 
