@@ -337,6 +337,12 @@ static void perr_exit(const char *fmt, ...)
 __attribute__((noreturn))
 static void usage(int ret)
 {
+#ifdef DEBUG
+#define DEBUG_HELP_MESSAGE \
+		"    -d, --debug            Show debug information\n"
+#else
+#define DEBUG_HELP_MESSAGE ""
+#endif
 
 	printf("\nUsage: %s [OPTIONS] DEVICE\n"
 		"    Resize an NTFS volume non-destructively, safely move any data if needed.\n"
@@ -356,9 +362,7 @@ static void usage(int ret)
 		"    -v, --verbose          More output\n"
 		"    -V, --version          Display version information\n"
 		"    -h, --help             Display this help\n"
-#ifdef DEBUG
-		"    -d, --debug            Show debug information\n"
-#endif
+		DEBUG_HELP_MESSAGE
 		"\n"
 		"    The options -i and -x are exclusive of option -s, and -m is exclusive\n"
 		"    of option -x. If options -i, -m, -s and -x are are all omitted\n"
@@ -367,6 +371,7 @@ static void usage(int ret)
 	printf("%s%s", ntfs_bugs, ntfs_home);
 	printf("Ntfsresize FAQ: http://linux-ntfs.sourceforge.net/info/ntfsresize.html\n");
 	exit(ret);
+#undef DEBUG_HELP_MESSAGE
 }
 
 /**
