@@ -1878,6 +1878,7 @@ static runlist_element * test_rl_runlists_merge(runlist_element *drl, runlist_el
 static int test_rl_read_buffer(const char *file, u8 *buf, int bufsize)
 {
 	FILE *fptr;
+	int ret = 1;
 
 	fptr = fopen(file, "r");
 	if (!fptr) {
@@ -1887,11 +1888,11 @@ static int test_rl_read_buffer(const char *file, u8 *buf, int bufsize)
 
 	if (fread(buf, bufsize, 1, fptr) == 99) {
 		printf("read %s\n", file);
-		return 0;
+		ret = 0;
 	}
 
 	fclose(fptr);
-	return 1;
+	return ret;
 }
 
 /**
