@@ -166,6 +166,12 @@ static int perr_exit(const char *fmt, ...)
 __attribute__((noreturn))
 static void usage(void)
 {
+#ifdef DEBUG
+#define DEBUG_HELP_MESSAGE \
+		"    -d, --debug            Show debug information\n"
+#else
+#define DEBUG_HELP_MESSAGE ""
+#endif
 
 	printf("\nUsage: %s [OPTIONS] DEVICE1 DEVICE2\n"
 		"    Compare two NTFS volumes and tell the differences.\n"
@@ -173,12 +179,11 @@ static void usage(void)
 		"    -P, --no-progress-bar  Don't show progress bar\n"
 		"    -v, --verbose          More output\n"
 		"    -h, --help             Display this help\n"
-#ifdef DEBUG
-		"    -d, --debug            Show debug information\n"
-#endif
+		DEBUG_HELP_MESSAGE
 		"\n", EXEC_NAME);
 	printf("%s%s", ntfs_bugs, ntfs_home);
 	exit(1);
+#undef DEBUG_HELP_MESSAGE
 }
 
 
