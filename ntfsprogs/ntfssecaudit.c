@@ -3657,7 +3657,7 @@ static void selftests(void)
 static unsigned int getfull(char *attr, const char *fullname)
 {
 	static char part[MAXATTRSZ];
-	BIGSID ownsid;
+	BIGSID ownsid = { 0 };
 	int xowner;
 	int ownersz;
 	u16 ownerfl;
