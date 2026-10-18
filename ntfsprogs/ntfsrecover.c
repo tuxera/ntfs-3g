@@ -3808,7 +3808,7 @@ static const struct BUFFER *find_latest_block(CONTEXT *ctx, u32 baseblk,
 			curblk64 = le64_to_cpu(offset) >> blockbits;
 			if ((u64)curblk64 > UINT32_MAX) {
 				printf("** Oversized block number: %lld\n",
-					(long)curblk64);
+					(long long)curblk64);
 				return NULL;
 			}
 			curblk = (u32)curblk64;
