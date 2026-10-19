@@ -74,6 +74,7 @@
 /* #include "version.h" */
 #include "logging.h"
 #include "misc.h"
+#include "support.h"
 
 const char *ntfs_bugs = "Developers' email address: " NTFS_DEV_LIST "\n";
 const char *ntfs_gpl = "This program is free software, released under the GNU "
