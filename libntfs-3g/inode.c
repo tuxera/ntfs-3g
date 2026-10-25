@@ -1304,7 +1304,7 @@ int ntfs_inode_free_space(ntfs_inode *ni, int size)
 
 	if (!ni || size < 0) {
 		errno = EINVAL;
-		ntfs_log_perror("%s: ni=%p size=%d", __FUNCTION__, ni, size);
+		ntfs_log_perror("%s: size=%d", __FUNCTION__, size);
 		return -1;
 	}
 

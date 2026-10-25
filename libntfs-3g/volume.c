@@ -509,7 +509,7 @@ ntfs_volume *ntfs_volume_startup(struct ntfs_device *dev,
 
 	if (!dev || !dev->d_ops || !dev->d_name) {
 		errno = EINVAL;
-		ntfs_log_perror("%s: dev = %p", __FUNCTION__, dev);
+		ntfs_log_perror("%s", __FUNCTION__);
 		return NULL;
 	}
 

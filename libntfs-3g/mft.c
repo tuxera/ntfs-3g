@@ -89,8 +89,8 @@ int ntfs_mft_records_read(const ntfs_volume *vol, const MFT_REF mref,
 	
 	if (!vol || !vol->mft_na || !b || count < 0) {
 		errno = EINVAL;
-		ntfs_log_perror("%s: b=%p  count=%lld  mft=%llu", __FUNCTION__,
-			b, (long long)count, (unsigned long long)MREF(mref));
+		ntfs_log_perror("%s: count=%lld  mft=%llu", __FUNCTION__,
+			(long long)count, (unsigned long long)MREF(mref));
 		return -1;
 	}
 	m = MREF(mref);
@@ -353,7 +353,7 @@ int ntfs_file_record_read(const ntfs_volume *vol, const MFT_REF mref,
 
 	if (!vol || !mrec) {
 		errno = EINVAL;
-		ntfs_log_perror("%s: mrec=%p", __FUNCTION__, mrec);
+		ntfs_log_perror("%s", __FUNCTION__);
 		return -1;
 	}
 	
@@ -406,7 +406,7 @@ int ntfs_mft_record_layout(const ntfs_volume *vol, const MFT_REF mref,
 
 	if (!vol || !mrec) {
 		errno = EINVAL;
-		ntfs_log_perror("%s: mrec=%p", __FUNCTION__, mrec);
+		ntfs_log_perror("%s", __FUNCTION__);
 		return -1;
 	}
 	/* Aligned to 2-byte boundary. */

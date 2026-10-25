@@ -815,7 +815,7 @@ int ntfs_index_lookup(const void *key, const int key_len, ntfs_index_context *ic
 	
 	if (!key || key_len <= 0) {
 		errno = EINVAL;
-		ntfs_log_perror("key: %p  key_len: %d", key, key_len);
+		ntfs_log_perror("key_len: %d", key_len);
 		return -1;
 	}
 

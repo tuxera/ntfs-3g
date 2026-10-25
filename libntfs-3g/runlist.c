@@ -1126,8 +1126,7 @@ s64 ntfs_rl_pread(const ntfs_volume *vol, const runlist_element *rl,
 
 	if (!vol || !rl || pos < 0 || count < 0) {
 		errno = EINVAL;
-		ntfs_log_perror("Failed to read runlist [vol: %p rl: %p "
-				"pos: %lld count: %lld]", vol, rl,
+		ntfs_log_perror("Failed to read runlist [pos: %lld count: %lld]",
 				(long long)pos, (long long)count);
 		return -1;
 	}
@@ -1215,8 +1214,7 @@ s64 ntfs_rl_pwrite(const ntfs_volume *vol, const runlist_element *rl,
 
 	if (!vol || !rl || pos < 0 || count < 0) {
 		errno = EINVAL;
-		ntfs_log_perror("Failed to write runlist [vol: %p rl: %p "
-				"pos: %lld count: %lld]", vol, rl,
+		ntfs_log_perror("Failed to write runlist [pos: %lld count: %lld]",
 				(long long)pos, (long long)count);
 		goto errno_set;
 	}
@@ -1654,10 +1652,9 @@ int ntfs_rl_truncate(runlist **arl, const VCN start_vcn)
 	if (!arl || !*arl) {
 		errno = EINVAL;
 		if (!arl)
-			ntfs_log_perror("rl_truncate error: arl: %p", arl);
+			ntfs_log_perror("rl_truncate error: no runlist pointer");
 		else
-			ntfs_log_perror("rl_truncate error:"
-				" arl: %p *arl: %p", arl, *arl);
+			ntfs_log_perror("rl_truncate error: no runlist");
 		return -1;
 	}
 	

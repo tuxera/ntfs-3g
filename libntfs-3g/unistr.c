@@ -672,7 +672,6 @@ static int ntfs_utf16_to_utf8(const ntfschar *ins, const int ins_len,
 		}
 		else {
 			ntfs_log_error("Failed to normalize NTFS string to UTF-8 NFD: %s\n", *outs);
-			ntfs_log_error("  new_outs=0x%p\n", new_outs);
 			ntfs_log_error("  new_outs_len=%d\n", new_outs_len);
 		}
 	}

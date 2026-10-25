@@ -126,8 +126,8 @@ static int ntfs_bitmap_set_bits_in_run(ntfs_attr *na, s64 start_bit,
 
 	if (!na || start_bit < 0 || count < 0) {
 		errno = EINVAL;
-		ntfs_log_perror("%s: Invalid argument (%p, %lld, %lld)",
-			__FUNCTION__, na, (long long)start_bit, (long long)count);
+		ntfs_log_perror("%s: Invalid argument (%lld, %lld)", __FUNCTION__,
+			(long long)start_bit, (long long)count);
 		return -1;
 	}
 

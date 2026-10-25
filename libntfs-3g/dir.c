@@ -1834,8 +1834,8 @@ ntfs_inode *ntfs_create_symlink(ntfs_inode *dir_ni, le32 securid,
 		int target_len)
 {
 	if (!target || !target_len) {
-		ntfs_log_error("%s: Invalid argument (%p, %d)\n", __FUNCTION__,
-			       target, target_len);
+		ntfs_log_error("%s: Invalid argument (%d)\n", __FUNCTION__,
+			       target_len);
 		return NULL;
 	}
 	return __ntfs_create(dir_ni, securid, name, name_len, S_IFLNK, 0,

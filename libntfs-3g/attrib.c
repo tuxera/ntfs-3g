@@ -1224,9 +1224,8 @@ s64 ntfs_attr_pread(ntfs_attr *na, const s64 pos, s64 count, void *b)
 	
 	if (!na || !na->ni || !na->ni->vol || !b || pos < 0 || count < 0) {
 		errno = EINVAL;
-		ntfs_log_perror("%s: na=%p  b=%p  pos=%lld  count=%lld",
-				__FUNCTION__, na, b, (long long)pos,
-				(long long)count);
+		ntfs_log_perror("%s: pos=%lld  count=%lld", __FUNCTION__,
+			       (long long)pos, (long long)count);
 		return -1;
 	}
 	
@@ -4070,7 +4069,7 @@ int ntfs_make_room_for_attr(MFT_RECORD *m, u8 *pos, u32 size)
 	/* Rigorous consistency checks. */
 	if (!m || !pos || pos < (u8*)m) {
 		errno = EINVAL;
-		ntfs_log_perror("%s: pos=%p  m=%p", __FUNCTION__, pos, m);
+		ntfs_log_perror("%s", __FUNCTION__);
 		return -1;
 	}
 	/* The -8 is for the attribute terminator. */
@@ -4549,8 +4548,7 @@ int ntfs_attr_add(ntfs_inode *ni, ATTR_TYPES type,
 
 	if (!ni || size < 0 || type == AT_ATTRIBUTE_LIST) {
 		errno = EINVAL;
-		ntfs_log_perror("%s: ni=%p  size=%lld", __FUNCTION__, ni,
-				(long long)size);
+		ntfs_log_perror("%s: size=%lld", __FUNCTION__, (long long)size);
 		return -1;
 	}
 
@@ -5051,8 +5049,7 @@ int ntfs_attr_record_move_away(ntfs_attr_search_ctx *ctx, int extra)
 
 	if (!ctx || !ctx->attr || !ctx->ntfs_ino || extra < 0) {
 		errno = EINVAL;
-		ntfs_log_perror("%s: ctx=%p ctx->attr=%p extra=%d", __FUNCTION__,
-				ctx, ctx ? ctx->attr : NULL, extra);
+		ntfs_log_perror("%s: extra=%d", __FUNCTION__, extra);
 		return -1;
 	}
 
@@ -5946,7 +5943,7 @@ static int ntfs_attr_update_mapping_pairs_i(ntfs_attr *na, VCN from_vcn,
 retry:
 	if (!na || !na->rl) {
 		errno = EINVAL;
-		ntfs_log_perror("%s: na=%p", __FUNCTION__, na);
+		ntfs_log_perror("%s", __FUNCTION__);
 		return -1;
 	}
 
