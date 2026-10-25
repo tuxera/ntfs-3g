@@ -602,7 +602,7 @@ static char *ntfs_get_fulllink(ntfs_volume *vol, ntfschar *junction,
 			 * try to interpret as a target on the same volume
 			 */
 	if ((kind == DIR_JUNCTION)
-	    && (count >= 7)
+	    && (count > 7)
 	    && junction[7]
 	    && !ntfs_drive_letter(vol, junction[4])) {
 		target = search_absolute(vol,&junction[7],count - 7, isdir);
@@ -692,7 +692,7 @@ char *ntfs_get_abslink(ntfs_volume *vol, ntfschar *junction, int count,
 			/*
 			 * For an absolute path we want an initial \
 			 */
-		if ((count >= 0)
+		if ((count >= 1)
 		    && (junction[0] == const_cpu_to_le16('\\')))
 			kind = ABS_PATH;
 		else
@@ -704,7 +704,7 @@ char *ntfs_get_abslink(ntfs_volume *vol, ntfschar *junction, int count,
 			 * Do the same for an abs path with no drive letter.
 			 */
 	if (((kind == FULL_PATH)
-	    && (count >= 3)
+	    && (count > 3)
 	    && junction[3]
 	    && !ntfs_drive_letter(vol, junction[0]))
 	    || (kind == ABS_PATH)) {
@@ -833,19 +833,23 @@ char *ntfs_make_symlink(ntfs_inode *ni, const char *mnt_point)
 						reparse_attr->reparse_data;
 			offs = le16_to_cpu(symlink_data->subst_name_offset);
 			lth = le16_to_cpu(symlink_data->subst_name_length);
+			if (lth < 2)
+				break;
 			p = (ntfschar*)&symlink_data->path_buffer[offs];
 				/*
 				 * Predetermine the kind of target,
-				 * the called function has to make a full check
+				 * the called function has to make a full check.
 				 */
 			if (*p++ == const_cpu_to_le16('\\')) {
-				if ((*p == const_cpu_to_le16('?'))
-				    || (*p == const_cpu_to_le16('\\')))
+				if ((lth >= 4)
+				    && ((*p == const_cpu_to_le16('?'))
+					|| (*p == const_cpu_to_le16('\\'))))
 					kind = FULL_TARGET;
 				else
 					kind = ABS_TARGET;
 			} else
-				if (*p == const_cpu_to_le16(':'))
+				if ((lth >= 4)
+				    && (*p == const_cpu_to_le16(':')))
 					kind = ABS_TARGET;
 				else
 					kind = REL_TARGET;
@@ -924,7 +928,8 @@ BOOL ntfs_possible_symlink(ntfs_inode *ni)
 	possible = FALSE;
 	reparse_attr = (REPARSE_POINT*)ntfs_attr_readall(ni,
 			AT_REPARSE_POINT,(ntfschar*)NULL, 0, &attr_size);
-	if (reparse_attr && attr_size) {
+	if (reparse_attr
+	    && (attr_size >= (s64)sizeof(REPARSE_POINT))) {
 		switch (reparse_attr->reparse_tag) {
 		case IO_REPARSE_TAG_MOUNT_POINT :
 		case IO_REPARSE_TAG_SYMLINK :
@@ -932,8 +937,8 @@ BOOL ntfs_possible_symlink(ntfs_inode *ni)
 			possible = TRUE;
 		default : ;
 		}
-		free(reparse_attr);
 	}
+	free(reparse_attr);
 	return (possible);
 }
 
