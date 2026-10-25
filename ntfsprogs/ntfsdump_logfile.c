@@ -752,6 +752,11 @@ int main(int argc, char **argv)
 	 */
 	restart_header_sanity(rstr, buf);
 	page_size = le32_to_cpu(rstr->log_page_size);
+	/* Both restart pages have to be in the buffer. */
+	if ((s64)page_size * 2 > buf_size)
+		log_err_exit(buf, "$LogFile is corrupt:  It is smaller than "
+				"two restart pages.  Cannot handle this "
+				"yet.\n");
 
 	/*
 	 * Second, verify the restart area itself.

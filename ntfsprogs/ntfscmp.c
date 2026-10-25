@@ -564,7 +564,9 @@ static void cmp_index_allocation(ntfs_attr *na1, ntfs_attr *na2)
 	ib_size = le32_to_cpu(cia1.ia->index.allocated_size) + 0x18;
 
 	bit = 0;
-	while ((u8 *)cia1.tmp_ia < (u8 *)cia1.ia + na1->data_size) {
+		/* only process whole blocks */
+	while (((u8 *)cia1.ia + na1->data_size - (u8 *)cia1.tmp_ia)
+			>= (s64)ib_size) {
 		if (*cia1.byte & (1 << bit)) {
 			ret1 = ntfs_mst_post_read_fixup((NTFS_RECORD *)
 					cia1.tmp_ia, ib_size);

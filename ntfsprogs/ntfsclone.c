@@ -1131,6 +1131,7 @@ static void wipe_index_allocation_timestamps(ntfs_inode *ni, ATTR_RECORD *attr)
 	INDEX_ENTRY *entry;
 	INDEX_ROOT *indexr;
 	u8 *bitmap, *byte;
+	u32 block_size;
 	int bit;
 	ntfs_attr *na;
 	ntfschar *name;
@@ -1145,6 +1146,13 @@ static void wipe_index_allocation_timestamps(ntfs_inode *ni, ATTR_RECORD *attr)
 
 	if (indexr->type != AT_FILE_NAME)
 		goto out_indexr;
+
+	block_size = le32_to_cpu(indexr->index_block_size);
+	if (block_size < NTFS_BLOCK_SIZE) {
+		perr_printf("Bad index block size %u in inode %lld",
+			    (unsigned int)block_size, (long long)ni->mft_no);
+		goto out_indexr;
+	}
 
 	name = (ntfschar *)((u8 *)attr + le16_to_cpu(attr->name_offset));
 	name_len = attr->name_length;
@@ -1175,11 +1183,12 @@ static void wipe_index_allocation_timestamps(ntfs_inode *ni, ATTR_RECORD *attr)
 	}
 
 	bit = 0;
-	while ((u8 *)tmp_indexa < (u8 *)indexa + na->data_size) {
+		/* only process whole blocks */
+	while (((u8 *)indexa + na->data_size - (u8 *)tmp_indexa)
+			>= (s64)block_size) {
 		if (*byte & (1 << bit)) {
 			if (ntfs_mst_post_read_fixup((NTFS_RECORD *)tmp_indexa,
-					le32_to_cpu(
-					indexr->index_block_size))) {
+					block_size)) {
 				perr_printf("Damaged INDX record");
 				goto out_indexa;
 			}
@@ -1192,14 +1201,13 @@ static void wipe_index_allocation_timestamps(ntfs_inode *ni, ATTR_RECORD *attr)
 				perr_exit("ntfs_mft_usn_dec");
 
 			if (ntfs_mst_pre_write_fixup((NTFS_RECORD *)tmp_indexa,
-					le32_to_cpu(
-					indexr->index_block_size))) {
+					block_size)) {
 				perr_printf("INDX write fixup failed");
 				goto out_indexa;
 			}
 		}
 		tmp_indexa = (INDEX_ALLOCATION *)((u8 *)tmp_indexa +
-				le32_to_cpu(indexr->index_block_size));
+				block_size);
 		bit++;
 		if (bit > 7) {
 			bit = 0;

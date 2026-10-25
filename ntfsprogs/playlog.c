@@ -586,6 +586,14 @@ static char *read_protected(ntfs_volume *vol, const LOG_RECORD *logr,
 	u32 pos;
 	LCN lcn;
 
+		/* The record has to fit in the clusters read. */
+	if ((u64)size > (u64)clustersz * le16_to_cpu(logr->lcns_to_follow)) {
+		if (warn)
+			printf("** Protected record of %lu bytes does not fit in %d "
+					"clusters\n", (unsigned long)size,
+					(int)le16_to_cpu(logr->lcns_to_follow));
+		return NULL;
+	}
 		/* read full clusters */
 	buffer = read_raw(vol, logr);
 		/*
