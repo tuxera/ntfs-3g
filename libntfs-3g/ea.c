@@ -336,9 +336,13 @@ int ntfs_set_ntfs_ea(ntfs_inode *ni, const char *value, size_t size, int flags)
 		nextoffs = 0;
 		while (ok && (offs < size)) {
 			p_ea = (const EA_ATTR*)&value[offs];
-			nextoffs = offs + le32_to_cpu(p_ea->next_entry_offset);
-			ok = !ntfs_ea_inconsistent(p_ea, offs, size);
+				/* the fixed header must fit in the buffer */
+			ok = ((size - offs) >=
+				offsetof(EA_ATTR, name_and_value)) &&
+				!ntfs_ea_inconsistent(p_ea, offs, size);
 			if (ok) {
+				nextoffs = offs
+					+ le32_to_cpu(p_ea->next_entry_offset);
 				if (p_ea->flags & NEED_EA)
 					ea_count++;
 				/*
