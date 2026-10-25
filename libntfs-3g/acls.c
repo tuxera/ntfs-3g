@@ -547,8 +547,13 @@ static BOOL valid_acl(const ACL *pacl, unsigned int end)
 	unsigned int acesz;
 	unsigned int nace;
 	unsigned int wantsz;
+	unsigned int aclsz;
 	BOOL ok;
 
+	aclsz = le16_to_cpu(pacl->size);
+	if ((aclsz < sizeof(ACL)) || (aclsz > end))
+		return (FALSE);
+	end = aclsz;
 	ok = TRUE;
 	acecnt = le16_to_cpu(pacl->ace_count);
 	offace = sizeof(ACL);
@@ -806,11 +811,11 @@ int ntfs_inherit_acl_extra_size(const ACL *acl,
 	usid_is_group_sid = ntfs_same_sid(usid, groupsid);
 	off = sizeof(ACL);
 	for (nace = 0; nace < oldcnt; nace++) {
-		if (off + 8 > acl_size)
+		if (off + sizeof(ACE_HEADER) > acl_size)
 			break;
 		ace = (const ACCESS_ALLOWED_ACE*)((const char*)acl + off);
 		acesz = le16_to_cpu(ace->size);
-		if (acesz < 8 || acesz > acl_size - off)
+		if (acesz < sizeof(ACE_HEADER) || acesz > acl_size - off)
 			break;
 		switch (ace->type) {
 		case ACCESS_ALLOWED_ACE_TYPE :
