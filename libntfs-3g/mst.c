@@ -34,14 +34,16 @@
 /*
  * Basic validation of a NTFS multi-sector record.  The record size must be a
  * multiple of the logical sector size; and the update sequence array must be
- * properly aligned, of the expected length, and must end before the last le16
- * in the first logical sector.
+ * properly aligned, of the expected length, must not overlap the record
+ * header which locates it, and must end before the last le16 in the first
+ * logical sector.
  */
 static BOOL
 is_valid_record(u32 size, u16 usa_ofs, u16 usa_count)
 {
 	return size % NTFS_BLOCK_SIZE == 0 &&
 		usa_ofs % 2 == 0 &&
+		usa_ofs >= sizeof(NTFS_RECORD) &&
 		usa_count == 1 + (size / NTFS_BLOCK_SIZE) &&
 		usa_ofs + ((u32)usa_count * 2) <= NTFS_BLOCK_SIZE - 2;
 }
