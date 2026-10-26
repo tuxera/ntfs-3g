@@ -3487,12 +3487,21 @@ int ntfs_attr_inconsistent(const ATTR_RECORD *a, const MFT_REF mref)
 		    || (le32_to_cpu(a->value_length) & 0xff000000)
 		    || (a->value_length
 			&& ((le16_to_cpu(a->value_offset)
+				< offsetof(ATTR_RECORD, resident_end))
+			    || ((le16_to_cpu(a->value_offset)
 				+ le32_to_cpu(a->value_length))
-				> le32_to_cpu(a->length)))
+				> le32_to_cpu(a->length))
+			    || (a->name_length
+				&& (le16_to_cpu(a->value_offset)
+				    < ((u32)le16_to_cpu(a->name_offset)
+					+ a->name_length
+						* sizeof(ntfschar))))))
 		    || (a->name_length
-			&& (((u32)le16_to_cpu(a->name_offset)
+			&& ((le16_to_cpu(a->name_offset)
+				< offsetof(ATTR_RECORD, resident_end))
+			    || (((u32)le16_to_cpu(a->name_offset)
 				+ a->name_length * sizeof(ntfschar))
-				> le32_to_cpu(a->length)))) {
+				> le32_to_cpu(a->length))))) {
 			ntfs_log_error("Corrupt resident attribute"
 				" 0x%x in MFT record %lld\n",
 				(int)le32_to_cpu(a->type),
