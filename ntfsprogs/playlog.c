@@ -1572,35 +1572,6 @@ static int delete_names(char *buffer)
 	return (cnt ? 0 : 1);
 }
 
-static int rebuildname(const INDEX_ENTRY *index)
-{
-	ATTR_RECORD *attr;
-	int headlth;
-	int datalth;
-
-	datalth = le16_to_cpu(index->length)
-				- offsetof(INDEX_ENTRY,key.file_name);
-	headlth = offsetof(ATTR_RECORD,resident_end);
-	attr = (ATTR_RECORD*)malloc(headlth + datalth);
-	if (attr) {
-		attr->type = AT_FILE_NAME;
-		attr->length = cpu_to_le32(headlth + datalth);
-		attr->non_resident = 0;
-		attr->name_length = 0;
-		attr->name_offset = const_cpu_to_le16(0);
-		attr->flags = const_cpu_to_le16(0);
-		attr->instance = const_cpu_to_le16(0);
-		attr->value_length = cpu_to_le32(
-			2*index->key.file_name.file_name_length
-			+ offsetof(FILE_NAME_ATTR, file_name));
-		attr->value_offset = cpu_to_le16(headlth);
-		attr->resident_flags = RESIDENT_ATTR_IS_INDEXED;
-		memcpy(attr->resident_end, &index->key.file_name, datalth);
-		free(attr);
-	}
-	return (0);
-}
-
 /*
  *		Controversial creation of an index allocation attribute
  *
@@ -3160,8 +3131,6 @@ static int undo_delete_index(ntfs_volume *vol,
 				printf("-> inserted record :\n");
 				dump(&buffer[target], length);
 			}
-			/* rebuildname() has no effect currently, should drop */
-			rebuildname((const INDEX_ENTRY*)data);
 			err = write_protected(vol, &action->record,
 						buffer, xsize);
 		}

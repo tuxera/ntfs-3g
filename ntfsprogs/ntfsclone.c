@@ -1106,20 +1106,45 @@ static void restore_image(void)
 	}
 }
 
+/*
+ *		Check that the entries of an index block can be walked
+ *
+ *	The volume is opened without the record checks, so the entries
+ *	have to be checked to end within the block before they are walked.
+ */
+
+static BOOL index_block_entries_ok(INDEX_BLOCK *ib, u32 block_size,
+				u64 inum)
+{
+	return ((((u64)le32_to_cpu(ib->index.index_length)
+			+ offsetof(INDEX_BLOCK, index)) <= block_size)
+		&& !ntfs_ie_stream_inconsistent(&ib->index, inum));
+}
+
+/*
+ *		Wipe the timestamps of the entries of a directory index
+ *
+ *	The entry stream must have been checked, so that the walk ends
+ *	on an END entry within the index.
+ */
+
 static void wipe_index_entry_timestams(INDEX_ENTRY *e)
 {
 	static const struct timespec zero_time = { .tv_sec = 0, .tv_nsec = 0 };
 	sle64 timestamp = timespec2ntfs(zero_time);
 
-	/* FIXME: can fall into infinite loop if corrupted */
 	while (!(e->ie_flags & INDEX_ENTRY_END)) {
 
-		e->key.file_name.creation_time = timestamp;
-		e->key.file_name.last_data_change_time = timestamp;
-		e->key.file_name.last_mft_change_time = timestamp;
-		e->key.file_name.last_access_time = timestamp;
+			/* skip entries too short for a file name */
+		if (le16_to_cpu(e->length) >=
+				offsetof(INDEX_ENTRY, key.file_name.file_name)) {
+			e->key.file_name.creation_time = timestamp;
+			e->key.file_name.last_data_change_time = timestamp;
+			e->key.file_name.last_mft_change_time = timestamp;
+			e->key.file_name.last_access_time = timestamp;
 
-		wiped_timestamp_data += 32;
+			wiped_timestamp_data += 32;
+		}
 
 		e = (INDEX_ENTRY *)((u8 *)e + le16_to_cpu(e->length));
 	}
@@ -1192,10 +1217,11 @@ static void wipe_index_allocation_timestamps(ntfs_inode *ni, ATTR_RECORD *attr)
 				perr_printf("Damaged INDX record");
 				goto out_indexa;
 			}
-			entry = (INDEX_ENTRY *)((u8 *)tmp_indexa + le32_to_cpu(
-				tmp_indexa->index.entries_offset) + 0x18);
-
-			wipe_index_entry_timestams(entry);
+			if (index_block_entries_ok(tmp_indexa, block_size, ni->mft_no)) {
+				entry = (INDEX_ENTRY *)((u8 *)tmp_indexa +
+					le32_to_cpu(tmp_indexa->index.entries_offset) + 0x18);
+				wipe_index_entry_timestams(entry);
+			}
 
 			if (ntfs_mft_usn_dec((MFT_RECORD *)tmp_indexa))
 				perr_exit("ntfs_mft_usn_dec");
@@ -1238,7 +1264,8 @@ static void wipe_index_root_timestamps(ATTR_RECORD *attr, sle64 timestamp)
 
 	while (!(entry->ie_flags & INDEX_ENTRY_END)) {
 
-		if (iroot->type == AT_FILE_NAME) {
+		if ((iroot->type == AT_FILE_NAME) && (le16_to_cpu(entry->length)
+				>= offsetof(INDEX_ENTRY, key.file_name.file_name))) {
 
 			entry->key.file_name.creation_time = timestamp;
 			entry->key.file_name.last_access_time = timestamp;
@@ -1291,6 +1318,13 @@ static void wipe_timestamps(ntfs_walk_clusters_ctx *image)
 	static const struct timespec zero_time = { .tv_sec = 0, .tv_nsec = 0 };
 	ATTR_RECORD *a = image->ctx->attr;
 	sle64 timestamp = timespec2ntfs(zero_time);
+
+		/*
+		 * The volume is opened without the record checks, so check
+		 * the attribute before writing into its value.
+		 */
+	if (ntfs_attr_inconsistent(a, image->ni->mft_no))
+		return;
 
 	if (a->type == AT_FILE_NAME)
 		WIPE_TIMESTAMPS(FILE_NAME_ATTR, a, timestamp);
@@ -1451,7 +1485,7 @@ static void wipe_mft(char *mrec, u32 mrecsz, u64 mft_no)
  *	The timestamps are (optionally) wiped
  */
 
-static void wipe_indx(char *mrec, u32 mrecsz)
+static void wipe_indx(char *mrec, u32 mrecsz, u64 inum)
 {
 	INDEX_ENTRY *entry;
 	INDEX_ALLOCATION *indexa;
@@ -1467,7 +1501,8 @@ static void wipe_indx(char *mrec, u32 mrecsz)
 		 */
 	if ((indexa->magic == magic_INDX)
 	    && (le32_to_cpu(indexa->index.entries_offset) >= sizeof(INDEX_HEADER))
-	    && (le32_to_cpu(indexa->index.allocated_size) <= mrecsz)) {
+	    && (le32_to_cpu(indexa->index.allocated_size) <= mrecsz)
+	    && index_block_entries_ok(indexa, mrecsz, inum)) {
 		entry = (INDEX_ENTRY *)((u8 *)mrec + le32_to_cpu(
 				indexa->index.entries_offset) + 0x18);
 		wipe_index_entry_timestams(entry);
@@ -1660,7 +1695,8 @@ static void copy_wipe_i30(ntfs_walk_clusters_ctx *image, runlist *rl)
 				for (r=0; r<records_per_set; r++) {
 					if (!strncmp(&buff[r*indx_record_size],"INDX",4))
 						wipe_indx(&buff[r*indx_record_size],
-							indx_record_size);
+							indx_record_size,
+							image->ni->mft_no);
 				}
 			write_set(buff, csize, &current_lcn,
 					rl, wi, wj, clusters_per_set);

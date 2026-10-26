@@ -2025,12 +2025,19 @@ static void ntfs_dump_usa_lsn(const char *indent, MFT_RECORD *mrec)
 
 
 static s32 ntfs_dump_index_block(INDEX_BLOCK *ib, INDEX_ATTR_TYPE type,
-		u32 ib_size)
+		u32 ib_size, u64 inum)
 {
 	INDEX_ENTRY *entry;
 
 	if (ntfs_mst_post_read_fixup((NTFS_RECORD*)ib, ib_size)) {
 		ntfs_log_perror("Damaged INDX record");
+		return -1;
+	}
+		/* the entries have to end within the block */
+	if ((((u64)le32_to_cpu(ib->index.index_length)
+			+ offsetof(INDEX_BLOCK, index)) > ib_size)
+			|| ntfs_ie_stream_inconsistent(&ib->index, inum)) {
+		ntfs_log_error("Corrupt INDX record\n");
 		return -1;
 	}
 	ntfs_log_verbose("\tDumping index block:\n");
@@ -2114,7 +2121,7 @@ static void ntfs_dump_attr_index_allocation(ATTR_RECORD *attr, ntfs_inode *ni)
 			}
 
 			entries = ntfs_dump_index_block(allocation, type,
-						index_block_size);
+						index_block_size, ni->mft_no);
 	       		if (entries != -1) {
 				total_entries += entries;
 				total_indx_blocks++;
