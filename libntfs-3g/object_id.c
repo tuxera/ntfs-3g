@@ -131,6 +131,20 @@ struct OBJECT_ID_INDEX {		/* index entry in $Extend/$ObjId */
 static ntfschar objid_index_name[] = { const_cpu_to_le16('$'),
 					 const_cpu_to_le16('O') };
 
+static BOOL objid_exist_and_is_complete(const struct OBJECT_ID_INDEX *entry)
+{
+	u16 len;
+
+	if (!entry)
+		goto is_false;
+	len = le16_to_cpu(entry->header.length);
+	if (len < sizeof(struct OBJECT_ID_INDEX))
+		goto is_false;
+	return TRUE;
+is_false:
+	return FALSE;
+}
+
 /*
  *			Set the index for a new object id
  *
@@ -237,7 +251,7 @@ static int merge_index_data(ntfs_inode *ni,
 				sizeof(OBJECT_ID_INDEX_KEY), xo)) {
 			entry = (struct OBJECT_ID_INDEX*)xo->entry;
 			/* make sure inode numbers match */
-			if (entry
+			if (objid_exist_and_is_complete(entry)
 			    && (MREF(le64_to_cpu(entry->data.file_id))
 					== ni->mft_no)) {
 				memcpy(&full_objectid->birth_volume_id,
@@ -291,15 +305,20 @@ static int remove_object_id_index(ntfs_attr *na, ntfs_index_context *xo,
 			if (!ntfs_index_lookup(&key,
 					sizeof(OBJECT_ID_INDEX_KEY), xo)) {
 				entry = (struct OBJECT_ID_INDEX*)xo->entry;
-				memcpy(&old_attr->birth_volume_id,
-					&entry->data.birth_volume_id,
-					sizeof(GUID));
-				memcpy(&old_attr->birth_object_id,
-					&entry->data.birth_object_id,
-					sizeof(GUID));
-				memcpy(&old_attr->domain_id,
-					&entry->data.domain_id,
-					sizeof(GUID));
+				if (objid_exist_and_is_complete(entry)) {
+					memcpy(&old_attr->birth_volume_id,
+						&entry->data.birth_volume_id,
+						sizeof(GUID));
+					memcpy(&old_attr->birth_object_id,
+						&entry->data.birth_object_id,
+						sizeof(GUID));
+					memcpy(&old_attr->domain_id,
+						&entry->data.domain_id,
+						sizeof(GUID));
+				} else {
+					memset(&old_attr->birth_volume_id, 0,
+						3*sizeof(GUID));
+				}
 				if (ntfs_index_rm(xo))
 					ret = -1;
 			}
@@ -537,8 +556,10 @@ int ntfs_set_ntfs_object_id(ntfs_inode *ni,
 			memcpy(&key.object_id, value, sizeof(GUID));
 			if ((ntfs_index_lookup(&key,
 					sizeof(OBJECT_ID_INDEX_KEY), xo))
-			    || (MREF_LE(((struct OBJECT_ID_INDEX*)xo->entry)
-					->data.file_id) == ni->mft_no)) {
+			    || (objid_exist_and_is_complete((struct OBJECT_ID_INDEX*)
+					xo->entry)
+				&& (MREF_LE(((struct OBJECT_ID_INDEX*)xo->entry)
+					->data.file_id) == ni->mft_no))) {
 				ntfs_index_ctx_reinit(xo);
 				res = add_object_id(ni, flags);
 				if (!res) {
