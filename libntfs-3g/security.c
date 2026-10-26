@@ -885,6 +885,17 @@ static le32 setsecurityattr(ntfs_volume *vol,
 				else size = 0;
 			   /* if hash is not the same, the key is not present */
 				if (psdh && (size > 0)
+				   && (psdh->keyhash == hash)
+				   && (size != (size_t)attrsz)) {
+					/*
+					 * same hash, but a descriptor of another
+					 * size cannot be the same.  Consider this as a
+					 * collision try next one.
+					 */
+					entry = ntfs_index_next(entry,xsdh);
+					collision = TRUE;
+				} else
+				if (psdh && (size > 0)
 				   && (psdh->keyhash == hash)) {
 					   /* if hash is the same */
 					   /* check the whole record */
