@@ -2535,7 +2535,10 @@ static int set_namespace(ntfs_inode *ni, ntfs_inode *dir_ni,
 			icx = ntfs_index_ctx_get(dir_ni, NTFS_INDEX_I30, 4);
 			if (icx) {
 				lkup = ntfs_index_lookup((char*)fn, len, icx);
-				if (!lkup && icx->data && icx->data_len) {
+					/* the key has to be a full file name */
+				if (!lkup && icx->data
+				    && (icx->data_len >= (int)offsetof(
+						FILE_NAME_ATTR, file_name))) {
 					fnx = (FILE_NAME_ATTR*)icx->data;
 					ret = fn->file_name_type;
 					fn->file_name_type = nametype;

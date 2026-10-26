@@ -151,6 +151,7 @@ static u64 ntfs_fix_file_name(ntfs_inode *dir_ni, ntfschar *uname,
 	if (icx) {
 		if (uname_len > NTFS_MAX_NAME_LEN)
 			uname_len = NTFS_MAX_NAME_LEN;
+		memset(&find.attr, 0, sizeof(find.attr));
 		find.attr.file_name_length = uname_len;
 		for (i=0; i<uname_len; i++) {
 			cpuchar = le16_to_cpu(uname[i]);
@@ -188,6 +189,13 @@ static u64 ntfs_fix_file_name(ntfs_inode *dir_ni, ntfschar *uname,
 				IGNORE_CASE,
 				vol->upcase, vol->upcase_len))
 					lkup = 0;
+				/*
+				 * A name equal ignoring case has the same
+				 * length, and only that many characters can
+				 * be copied back to the original name.
+				 */
+			if (found->file_name_length != uname_len)
+				lkup = -1;
 			if (!lkup) {
 				/*
 				 * name found :

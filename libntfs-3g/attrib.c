@@ -3552,7 +3552,15 @@ int ntfs_attr_inconsistent(const ATTR_RECORD *a, const MFT_REF mref)
 				< le32_to_cpu(ir->index.index_length))
 			    || (le32_to_cpu(a->value_length)
 				< (le32_to_cpu(ir->index.allocated_size)
-				    + offsetof(INDEX_ROOT, reserved)))) {
+				    + offsetof(INDEX_ROOT, reserved)))
+			    || ((ir->type == AT_FILE_NAME)
+				&& (ir->collation_rule
+					!= COLLATION_FILE_NAME))
+			    || ((a->name_length == 4)
+				&& !memcmp((const u8*)a
+					+ le16_to_cpu(a->name_offset),
+					NTFS_INDEX_I30, 4*sizeof(ntfschar))
+				&& (ir->type != AT_FILE_NAME))) {
 				ntfs_log_error("Corrupt index root"
 					" in MFT record %lld.\n",
 					(long long)inum);
