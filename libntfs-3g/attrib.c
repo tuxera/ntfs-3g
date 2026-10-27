@@ -3467,11 +3467,16 @@ int ntfs_attr_inconsistent(const ATTR_RECORD *a, const MFT_REF mref)
 		    || (le32_to_cpu(a->length)
 			< offsetof(ATTR_RECORD, non_resident_end))
 		    || (le16_to_cpu(a->mapping_pairs_offset)
+			< offsetof(ATTR_RECORD, non_resident_end))
+		    || (le16_to_cpu(a->mapping_pairs_offset)
 				>= le32_to_cpu(a->length))
+		    || (le16_to_cpu(a->name_offset) & 1)
 		    || (a->name_length
-			 && (((u32)le16_to_cpu(a->name_offset)
+			 && ((le16_to_cpu(a->name_offset)
+				< offsetof(ATTR_RECORD, non_resident_end))
+			    || (((u32)le16_to_cpu(a->name_offset)
 				+ a->name_length * sizeof(ntfschar))
-				> le32_to_cpu(a->length)))
+				> le16_to_cpu(a->mapping_pairs_offset))))
 		    || (le64_to_cpu(a->highest_vcn)
 				< le64_to_cpu(a->lowest_vcn))) {
 			ntfs_log_error("Corrupt non resident attribute"
