@@ -2304,7 +2304,14 @@ done:
 		 * of the mapping list. This makes a difference only if
 		 * inode extents were needed.
 		 */
-	if (NAttrRunlistDirty(na)) {
+	/*
+	 * A resident-to-non-resident conversion writes the old resident value
+	 * through this function.  That write can change a compressed runlist,
+	 * but the attribute record named by a search context is still resident
+	 * until ntfs_attr_make_non_resident() has reformatted it below.  Defer
+	 * the mapping-pairs update until that record exists.
+	 */
+	if (NAttrRunlistDirty(na) && !NAttrBeingNonResident(na)) {
 		if (ntfs_attr_update_mapping_pairs(na,
 				(update_from < 0 ? 0 : update_from))) {
 			/*
@@ -2314,8 +2321,6 @@ done:
 			total = -1;
 			goto out;
 		}
-		if (!wasnonresident)
-			NAttrClearBeingNonResident(na);
 		NAttrClearDataAppending(na);
 	}
 out:	
@@ -2373,7 +2378,7 @@ err_out:
 	if (ctx)
 		ntfs_attr_put_search_ctx(ctx);
 	/* Update mapping pairs if needed. */
-	if (NAttrRunlistDirty(na))
+	if (NAttrRunlistDirty(na) && !NAttrBeingNonResident(na))
 		ntfs_attr_update_mapping_pairs(na, 0);
 	/* Restore original data_size if needed. */
 	if (need_to.undo_data_size
@@ -5222,6 +5227,8 @@ int ntfs_attr_make_non_resident(ntfs_attr *na,
 		/* Now copy the attribute value to the allocated cluster(s). */
 		bw = ntfs_attr_pwrite(na, 0, le32_to_cpu(a->value_length),
 				(u8*)a + le16_to_cpu(a->value_offset));
+		/* the copy may have reallocated the runlist */
+		rl = na->rl;
 		if (bw != le32_to_cpu(a->value_length)) {
 			err = errno;
 			ntfs_log_debug("Eeek!  Failed to write out attribute value "
@@ -5309,8 +5316,19 @@ int ntfs_attr_make_non_resident(ntfs_attr *na,
 				"corrupt attribute record on disk.  In memory "
 				"runlist is still intact!  Error code is %i.  "
 				"FIXME:  Need to rollback instead!\n", errno);
+		NAttrClearRunlistDirty(na);
+		NAttrClearBeingNonResident(na);
 		return -1;
 	}
+
+	/*
+	 * The mapping pairs were just built from the current runlist into
+	 * the converted record, so the record already matches @rl.  Clear
+	 * RunlistDirty so that the update deferred during the copy of the
+	 * resident value is not done again.
+	 */
+	NAttrClearRunlistDirty(na);
+	NAttrClearBeingNonResident(na);
 
 	/* Done! */
 	return 0;
@@ -5320,7 +5338,9 @@ cluster_free_err_out:
 		ntfs_log_trace("Eeek!  Failed to release allocated clusters in error "
 				"code path.  Leaving inconsistent metadata...\n");
 	NAttrClearNonResident(na);
+	NAttrClearBeingNonResident(na);
 	NAttrClearFullyMapped(na);
+	NAttrClearRunlistDirty(na);
 	na->allocated_size = na->data_size;
 	na->rl = NULL;
 	free(rl);
@@ -6056,6 +6076,19 @@ retry:
 				CASE_SENSITIVE, from_vcn, NULL, 0, ctx)) {
 		a = ctx->attr;
 		m = ctx->mrec;
+		/*
+		 * @na describes a non-resident stream, so every record selected
+		 * for a mapping-pairs update must already be non-resident too.
+		 * In particular, never interpret resident value bytes as a
+		 * mapping_pairs_offset if a caller exposes an incomplete format
+		 * transition.
+		 */
+		if (a->non_resident != 1) {
+			errno = EIO;
+			ntfs_log_error("%s: resident attribute record during "
+				"mapping-pairs update\n", __FUNCTION__);
+			goto put_err_out;
+		}
 		if (!a->lowest_vcn)
 			first_updated = TRUE;
 		/*
