@@ -870,7 +870,7 @@ static runlist_element *ntfs_mapping_pairs_decompress_i(const ntfs_volume *vol,
 		 * Assume a negative length to indicate data corruption and
 		 * hence clean-up and return NULL.
 		 */
-		if (deltaxcn < 0) {
+		if ((deltaxcn < 0) || (deltaxcn > INT64_MAX - vcn)) {
 			ntfs_log_debug("Invalid length in mapping pairs array.\n");
 			goto err_out;
 		}
