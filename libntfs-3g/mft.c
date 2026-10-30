@@ -269,6 +269,13 @@ int ntfs_mft_record_check(const ntfs_volume *vol, const MFT_REF mref,
 			       (unsigned long long)MREF(mref));
 		goto err_out;
 	}
+	if ((le16_to_cpu(m->usa_ofs) < sizeof(MFT_RECORD_OLD))
+	    || (le16_to_cpu(m->attrs_offset) < le16_to_cpu(m->usa_ofs)
+			+ (u32)le16_to_cpu(m->usa_count) * sizeof(le16))) {
+		ntfs_log_error("Record %llu overlaps its header\n",
+			       (unsigned long long)MREF(mref));
+		goto err_out;
+	}
 
 	a = (ATTR_RECORD *)((char *)m + le16_to_cpu(m->attrs_offset));
 	if (p2n(a) < p2n(m) || (char *)a > (char *)m + vol->mft_record_size) {
