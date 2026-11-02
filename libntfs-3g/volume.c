@@ -62,6 +62,7 @@
 #include "compat.h"
 #include "volume.h"
 #include "attrib.h"
+#include "attrlist.h"
 #include "mft.h"
 #include "bootsect.h"
 #include "device.h"
@@ -318,6 +319,10 @@ static int ntfs_mft_load(ntfs_volume *vol)
 				"%u or < %d).\n", (long long)l,
 				vol->mft_ni->attr_list_size,
 				(int)offsetof(ATTR_LIST_ENTRY, name));
+		goto io_error_exit;
+	}
+	if (ntfs_attrlist_inconsistent(vol->mft_ni)) {
+		ntfs_log_error("$MFT has corrupt attribute list.\n");
 		goto io_error_exit;
 	}
 

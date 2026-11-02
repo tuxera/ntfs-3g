@@ -51,7 +51,9 @@
  * @ale:	entry to check
  *
  * The entry has to lie fully within the attribute list so that its fields can
- * be read, and it has to be long enough for a walk to make progress.
+ * be read, and it has to be long enough for a walk to make progress.  A name,
+ * when present, has to lie within this entry, not merely somewhere later in
+ * the containing attribute list.
  *
  * Return 0 if the entry may be used and -1 if it may not, with errno set to
  * EIO.
@@ -59,14 +61,67 @@
 int ntfs_attrlist_entry_inconsistent(const ntfs_inode *ni,
 				const ATTR_LIST_ENTRY *ale)
 {
-	u32 length = le16_to_cpu(ale->length);
+	const u8 *start, *end, *entry;
+	ptrdiff_t remaining;
+	u32 length, name_offset, name_bytes;
 
-	if ((length < sizeof(ATTR_LIST_ENTRY)) || (((const u8*)ale + length)
-			> (ni->attr_list + ni->attr_list_size))) {
+	if (!ni || !ni->attr_list || !ale)
+		goto corrupt;
+	start = ni->attr_list;
+	end = start + ni->attr_list_size;
+	entry = (const u8*)ale;
+	if ((p2n(entry) < p2n(start)) || (p2n(entry) > p2n(end)))
+		goto corrupt;
+	remaining = p2n(end) - p2n(entry);
+	/* Do not inspect an on-disk field until the fixed header is present. */
+	if (remaining < (ptrdiff_t)offsetof(ATTR_LIST_ENTRY, name))
+		goto corrupt;
+	length = le16_to_cpu(ale->length);
+	if ((length < offsetof(ATTR_LIST_ENTRY, name)) || (length & 7)
+			|| ((ptrdiff_t)length > remaining))
+		goto corrupt;
+
+	name_offset = ale->name_offset;
+	name_bytes = (u32)ale->name_length * sizeof(ntfschar);
+	/* A name must be contained in its declared entry. */
+	if (name_offset > length || (name_bytes && name_bytes > length - name_offset))
+		goto corrupt;
+	return 0;
+
+corrupt:
+	if (ni)
 		ntfs_log_error("Corrupt attribute list entry in inode %lld\n",
 				(long long)ni->mft_no);
+	errno = EIO;
+	return -1;
+}
+
+/**
+ * ntfs_attrlist_inconsistent - check a complete in-memory attribute list
+ * @ni: inode owning the attribute list
+ *
+ * Attribute list walkers follow offsets supplied by the volume.  Establish
+ * the boundaries for every entry when the list is read, rather than letting
+ * individual lookups discover malformed entries after using their fields.
+ *
+ * Return 0 on success or -1 with errno set to EIO on corrupt data.
+ */
+int ntfs_attrlist_inconsistent(const ntfs_inode *ni)
+{
+	const u8 *entry, *end;
+
+	if (!ni || !ni->attr_list || !ni->attr_list_size) {
 		errno = EIO;
 		return -1;
+	}
+	entry = ni->attr_list;
+	end = entry + ni->attr_list_size;
+	while (entry < end) {
+		const ATTR_LIST_ENTRY *ale = (const ATTR_LIST_ENTRY*)entry;
+
+		if (ntfs_attrlist_entry_inconsistent(ni, ale))
+			return -1;
+		entry += le16_to_cpu(ale->length);
 	}
 	return 0;
 }

@@ -28,6 +28,7 @@
 
 extern int ntfs_attrlist_entry_inconsistent(const ntfs_inode *ni,
 				const ATTR_LIST_ENTRY *ale);
+extern int ntfs_attrlist_inconsistent(const ntfs_inode *ni);
 
 extern int ntfs_attrlist_need(ntfs_inode *ni);
 

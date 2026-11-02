@@ -251,6 +251,8 @@ static ntfs_inode *ntfs_inode_real_open(ntfs_volume *vol, const MFT_REF mref)
 				(long long)MREF(mref));
 		goto put_err_out;
 	}
+	if (ntfs_attrlist_inconsistent(ni))
+		goto put_err_out;
 get_size:
 	olderrno = errno;
 	if (ntfs_attr_lookup(AT_DATA, AT_UNNAMED, 0, 0, 0, NULL, 0, ctx)) {

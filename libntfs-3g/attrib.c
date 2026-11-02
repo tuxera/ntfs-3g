@@ -3104,6 +3104,10 @@ static int ntfs_external_attr_find(ATTR_TYPES type, const ntfschar *name,
 	 * or the entry following that, if @ctx->is_first is TRUE.
 	 */
 	if (ctx->is_first) {
+		if ((u8*)ctx->al_entry == al_end)
+			goto not_found;
+		if (ntfs_attrlist_entry_inconsistent(base_ni, ctx->al_entry))
+			goto corrupt;
 		al_entry = ctx->al_entry;
 		ctx->is_first = FALSE;
 		/*
@@ -3116,21 +3120,14 @@ static int ntfs_external_attr_find(ATTR_TYPES type, const ntfschar *name,
 				le32_to_cpu(AT_ATTRIBUTE_LIST))
 			goto find_attr_list_attr;
 	} else {
-			/* Check for small entry */
-		if (((p2n(al_end) - p2n(ctx->al_entry))
-				< (long)offsetof(ATTR_LIST_ENTRY, name))
-		    || (le16_to_cpu(ctx->al_entry->length) & 7)
-		    || (le16_to_cpu(ctx->al_entry->length)
-				< offsetof(ATTR_LIST_ENTRY, name)))
+		if (ntfs_attrlist_entry_inconsistent(base_ni, ctx->al_entry))
 			goto corrupt;
 
 		al_entry = (ATTR_LIST_ENTRY*)((char*)ctx->al_entry +
 				le16_to_cpu(ctx->al_entry->length));
 		if ((u8*)al_entry == al_end)
 			goto not_found;
-			/* Preliminary check for small entry */
-		if ((p2n(al_end) - p2n(al_entry))
-				< (long)offsetof(ATTR_LIST_ENTRY, name))
+		if (ntfs_attrlist_entry_inconsistent(base_ni, al_entry))
 			goto corrupt;
 		/*
 		 * If this is an enumeration and the attribute list attribute
@@ -3195,15 +3192,7 @@ find_attr_list_attr:
 		if ((u8*)al_entry == al_end)
 			goto not_found;
 
-		if ((((u8*)al_entry + offsetof(ATTR_LIST_ENTRY, name)) > al_end)
-		    || ((u8*)al_entry + le16_to_cpu(al_entry->length) > al_end)
-		    || (le16_to_cpu(al_entry->length) & 7)
-		    || (le16_to_cpu(al_entry->length)
-				< offsetof(ATTR_LIST_ENTRY, name_length))
-		    || (al_entry->name_length
-			&& ((u8*)al_entry + al_entry->name_offset
-				+ al_entry->name_length * sizeof(ntfschar))
-				> al_end))
+		if (ntfs_attrlist_entry_inconsistent(base_ni, al_entry))
 			break; /* corrupt */
 
 		next_al_entry = (ATTR_LIST_ENTRY*)((u8*)al_entry +
@@ -3253,11 +3242,10 @@ find_attr_list_attr:
 		 * next attribute list entry still fits @lowest_vcn. Otherwise
 		 * we have reached the right one or the search has failed.
 		 */
-		if (lowest_vcn && (u8*)next_al_entry >= al_start	    &&
-				(u8*)next_al_entry + 6 < al_end	    &&
-				(u8*)next_al_entry + le16_to_cpu(
-					next_al_entry->length) <= al_end    &&
-				sle64_to_cpu(next_al_entry->lowest_vcn) <=
+		if (lowest_vcn && (u8*)next_al_entry != al_end) {
+			if (ntfs_attrlist_entry_inconsistent(base_ni, next_al_entry))
+				break; /* corrupt */
+			if (sle64_to_cpu(next_al_entry->lowest_vcn) <=
 					lowest_vcn			    &&
 				next_al_entry->type == al_entry->type	    &&
 				next_al_entry->name_length == al_name_len   &&
@@ -3267,7 +3255,8 @@ find_attr_list_attr:
 					next_al_entry->name_length,
 					al_name, al_name_len, CASE_SENSITIVE,
 					vol->upcase, vol->upcase_len))
-			continue;
+				continue;
+		}
 is_enumeration:
 		if (MREF_LE(al_entry->mft_reference) == ni->mft_no) {
 			if (MSEQNO_LE(al_entry->mft_reference) !=
