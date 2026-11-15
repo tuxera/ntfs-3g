@@ -480,7 +480,7 @@ static int entersecurity_stuff(ntfs_volume *vol, off_t offs)
 
 static int entersecurity_data(ntfs_volume *vol,
 			const SECURITY_DESCRIPTOR_RELATIVE *attr, int attrsz,
-			le32 hash, le32 keyid, off_t offs, int gap)
+			le32 hash, le32 keyid, off_t offs, unsigned int gap)
 {
 	int res;
 	int written1;
@@ -636,7 +636,7 @@ static le32 entersecurityattr(ntfs_volume *vol,
 	le32 keyid;
 	u32 newkey;
 	off_t offs;
-	int gap;
+	unsigned int gap;
 	int size;
 	BOOL found;
 	struct SII *psii;
@@ -774,7 +774,7 @@ static le32 entersecurityattr(ntfs_volume *vol,
 	 */
 
 	if (securid) {
-		gap = (-size) & (ALIGN_SDS_ENTRY - 1);
+		gap = (unsigned int) ((-size) & (ALIGN_SDS_ENTRY - 1));
 		offs += gap + size;
 		if ((offs + attrsz + sizeof(SECURITY_DESCRIPTOR_HEADER) - 1)
 	 	   & ALIGN_SDS_BLOCK) {
