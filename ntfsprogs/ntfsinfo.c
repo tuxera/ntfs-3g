@@ -863,7 +863,7 @@ static void ntfs_dump_attr_list(ATTR_RECORD *attr, ntfs_volume *vol)
 				(long long)sle64_to_cpu(entry->lowest_vcn),
 				(unsigned long long)
 				sle64_to_cpu(entry->lowest_vcn));
-		printf("\t\tMFT reference:\t%lld (0x%llx)\n",
+		printf("\t\tMFT reference:\t%llu (0x%llx)\n",
 				(unsigned long long)
 				MREF_LE(entry->mft_reference),
 				(unsigned long long)
@@ -936,7 +936,7 @@ static void ntfs_dump_filename(const char *indent,
 			(long long)sle64_to_cpu(file_name_attr->data_size),
 			(unsigned long long)
 			sle64_to_cpu(file_name_attr->data_size));
-	printf("%sFilename Length:\t %d (0x%x)\n", indent,
+	printf("%sFilename Length:\t %u (0x%x)\n", indent,
 			(unsigned)file_name_attr->file_name_length,
 			(unsigned)file_name_attr->file_name_length);
 	ntfs_dump_flags(indent, AT_FILE_NAME, file_name_attr->file_attributes);
@@ -947,12 +947,12 @@ static void ntfs_dump_filename(const char *indent,
 				(long)le32_to_cpu(tag),
 				reparse_type_name(tag));
 	} else if (file_name_attr->reparse_point_tag) {
-		printf("%sEA Length:\t\t %d (0x%x)\n", indent, (unsigned)
+		printf("%sEA Length:\t\t %u (0x%x)\n", indent, (unsigned)
 				le16_to_cpu(file_name_attr->packed_ea_size),
 				(unsigned)
 				le16_to_cpu(file_name_attr->packed_ea_size));
 		if (file_name_attr->reserved)
-			printf("%sReserved:\t\t %d (0x%x)\n", indent,
+			printf("%sReserved:\t\t %u (0x%x)\n", indent,
 					(unsigned)
 					le16_to_cpu(file_name_attr->reserved),
 					(unsigned)
@@ -1146,7 +1146,7 @@ static void ntfs_dump_security_descriptor(SECURITY_DESCRIPTOR_ATTR *sec_desc,
 			printf("defaulted");
 		}
 		printf("\n");
-		ntfs_dump_acl(indent ? "\t\t\t" : "\t\t",
+		ntfs_dump_acl(*indent ? "\t\t\t" : "\t\t",
 			      (ACL *)((char *)sec_desc +
 				      le32_to_cpu(sec_desc->sacl)));
 	} else {
@@ -1159,7 +1159,7 @@ static void ntfs_dump_security_descriptor(SECURITY_DESCRIPTOR_ATTR *sec_desc,
 			printf("defaulted");
 		}
 		printf("\n");
-		ntfs_dump_acl(indent ? "\t\t\t" : "\t\t",
+		ntfs_dump_acl(*indent ? "\t\t\t" : "\t\t",
 			      (ACL *)((char *)sec_desc +
 				      le32_to_cpu(sec_desc->dacl)));
 	} else {
@@ -1465,7 +1465,7 @@ static void ntfs_dump_attribute_header(ntfs_attr_search_ctx *ctx,
 {
 	ATTR_RECORD *a = ctx->attr;
 
-	printf("Dumping attribute %s (0x%x) from mft record %lld (0x%llx)\n",
+	printf("Dumping attribute %s (0x%x) from mft record %llu (0x%llx)\n",
 			get_attribute_type_name(a->type),
 			(unsigned)le32_to_cpu(a->type),
 			(unsigned long long)ctx->ntfs_ino->mft_no,
@@ -1532,20 +1532,20 @@ static void ntfs_dump_attribute_header(ntfs_attr_search_ctx *ctx,
 	/* TODO: dump the 5 reserved bytes here in verbose mode */
 
 	if (!a->lowest_vcn) {
-		printf("\tData size:\t\t %llu (0x%llx)\n",
+		printf("\tData size:\t\t %lld (0x%llx)\n",
 				(long long)sle64_to_cpu(a->data_size),
 				(unsigned long long)sle64_to_cpu(a->data_size));
-		printf("\tAllocated size:\t\t %llu (0x%llx)\n",
+		printf("\tAllocated size:\t\t %lld (0x%llx)\n",
 				(long long)sle64_to_cpu(a->allocated_size),
 				(unsigned long long)
 				sle64_to_cpu(a->allocated_size));
-		printf("\tInitialized size:\t %llu (0x%llx)\n",
+		printf("\tInitialized size:\t %lld (0x%llx)\n",
 				(long long)sle64_to_cpu(a->initialized_size),
 				(unsigned long long)
 				sle64_to_cpu(a->initialized_size));
 		if (a->compression_unit || a->flags & ATTR_IS_COMPRESSED ||
 				a->flags & ATTR_IS_SPARSE)
-			printf("\tCompressed size:\t %llu (0x%llx)\n",
+			printf("\tCompressed size:\t %lld (0x%llx)\n",
 					(signed long long)
 					sle64_to_cpu(a->compressed_size),
 					(signed long long)
@@ -2285,10 +2285,10 @@ static void ntfs_dump_attr_ea(ATTR_RECORD *attr, ntfs_volume *vol)
 						(unsigned)ea->flags);
 		} else
 			printf("NONE\n");
-		printf("\tName length:\t %d (0x%x)\n",
+		printf("\tName length:\t %u (0x%x)\n",
 				(unsigned)ea->name_length,
 				(unsigned)ea->name_length);
-		printf("\tValue length:\t %d (0x%x)\n",
+		printf("\tValue length:\t %u (0x%x)\n",
 				(unsigned)le16_to_cpu(ea->value_length),
 				(unsigned)le16_to_cpu(ea->value_length));
 			/* Name expected to be null terminated ? */
@@ -2425,7 +2425,7 @@ static void ntfs_dump_inode_general_info(ntfs_inode *inode)
 	le16 inode_flags  = mrec->flags;
 
 	printf("Dumping Inode %llu (0x%llx)\n",
-			(long long)inode->mft_no,
+			(unsigned long long)inode->mft_no,
 			(unsigned long long)inode->mft_no);
 
 	ntfs_dump_usa_lsn("", mrec);
