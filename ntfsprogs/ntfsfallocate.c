@@ -461,15 +461,15 @@ static void ntfs_restore_rl(ntfs_attr *na, runlist_element *oldrl)
 		if (brl->lcn != LCN_HOLE) {
 // TODO improve by examining both list in parallel
 		/* Find the holes in the good runlist which overlap */
-			for (grl=oldrl; grl->length
-			   && (grl->vcn<=(brl->vcn+brl->length)); grl++) {
+			for (grl = oldrl; grl->length
+			   && (grl->vcn <= (brl->vcn + brl->length)); grl++) {
 				if (grl->lcn == LCN_HOLE) {
 					free_common(vol, brl, brl->length, grl,
 						grl->length);
 				}
 			}
 			/* Free allocations beyond the end of good runlist */
-			if (grl && !grl->length
+			if (!grl->length
 			    && ((brl->vcn + brl->length) > grl->vcn)) {
 				free_common(vol, brl, brl->length, grl,
 					brl->vcn + brl->length - grl->vcn);
@@ -790,7 +790,10 @@ static int ntfs_fallocate(ntfs_inode *ni, s64 alloc_offs, s64 alloc_len)
 						ni->allocated_size
 							= allocated_size;
 						ni->data_size = data_size;
-						ntfs_restore_rl(na, oldrl);
+						if (oldrl) {
+							ntfs_restore_rl(na,
+								oldrl);
+						}
 						errno = save_errno;
 					} else {
 						free(oldrl);
