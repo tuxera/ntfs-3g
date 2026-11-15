@@ -705,15 +705,14 @@ static int utf8_to_utf16_size(const char *s)
 	while ((byte = *((const unsigned char *)s++))) {
 		if (++count >= PATH_MAX) 
 			goto fail;
-		if (byte >= 0xc0) {
+		if (byte >= 0xC0) {
 			if (byte >= 0xF5) {
 				errno = EILSEQ;
 				goto out;
 			}
 			if (!*s) 
 				break;
-			if (byte >= 0xC0) 
-				s++;
+			s++;
 			if (!*s) 
 				break;
 			if (byte >= 0xE0) 
