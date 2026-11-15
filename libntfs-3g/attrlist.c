@@ -142,9 +142,9 @@ int ntfs_attrlist_entry_add(ntfs_inode *ni, ATTR_RECORD *attr)
 	ssize_t entry_offset;
 	int entry_len, err;
 
-	ntfs_log_trace("Entering for inode 0x%llx, attr 0x%x.\n",
-			(long long) ni->mft_no,
-			(unsigned) le32_to_cpu(attr->type));
+	ntfs_log_trace("Entering for inode 0x%llx, attr 0x%lx.\n",
+		(long long) (ni ? ni->mft_no : 0),
+		(unsigned long) (attr ? le32_to_cpu(attr->type) : 0));
 
 	if (!ni || !attr) {
 		ntfs_log_trace("Invalid arguments.\n");

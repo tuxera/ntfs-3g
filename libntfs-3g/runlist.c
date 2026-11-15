@@ -795,8 +795,8 @@ static runlist_element *ntfs_mapping_pairs_decompress_i(const ntfs_volume *vol,
 				   runlist_elements. */
 	u8 b;			/* Current byte offset in buf. */
 
-	ntfs_log_trace("Entering for attr 0x%x.\n",
-			(unsigned)le32_to_cpu(attr->type));
+	ntfs_log_trace("Entering for attr 0x%lx.\n",
+		(unsigned long) (attr ? le32_to_cpu(attr->type) : 0));
 	/* Make sure attr exists and is non-resident. */
 	if (!attr || !attr->non_resident ||
 			sle64_to_cpu(attr->lowest_vcn) < (VCN)0) {

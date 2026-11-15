@@ -416,9 +416,10 @@ ntfs_attr *ntfs_attr_open(ntfs_inode *ni, const ATTR_TYPES type,
 	ATTR_RECORD *a;
 	le16 cs;
 
-	ntfs_log_enter("Entering for inode %lld, attr 0x%x.\n",
-		       (unsigned long long)ni->mft_no, le32_to_cpu(type));
-	
+	ntfs_log_enter("Entering for inode %lld, attr 0x%lx.\n",
+		(unsigned long long) (ni ? ni->mft_no : 0),
+		(unsigned long) le32_to_cpu(type));
+
 	if (!ni || !ni->vol || !ni->mrec) {
 		errno = EINVAL;
 		goto out;
@@ -2390,10 +2391,13 @@ s64 ntfs_attr_pwrite(ntfs_attr *na, const s64 pos, s64 count, const void *b)
 	s64 total;
 	s64 written;
 
-	ntfs_log_enter("Entering for inode %lld, attr 0x%x, pos 0x%llx, count "
-		       "0x%llx.\n", (long long)na->ni->mft_no, le32_to_cpu(na->type),
-		       (long long)pos, (long long)count);
-	
+	ntfs_log_enter("Entering for inode %lld, attr 0x%lx, pos 0x%llx, count "
+		"0x%llx.\n",
+		(long long) ((na && na->ni) ? na->ni->mft_no : 0),
+		(unsigned long) (na ? le32_to_cpu(na->type) : 0),
+		(long long) pos,
+		(long long) count);
+
 	total = 0;
 	if (!na || !na->ni || !na->ni->vol || !b || pos < 0 || count < 0) {
 		errno = EINVAL;
@@ -2431,9 +2435,9 @@ int ntfs_attr_pclose(ntfs_attr *na)
 	int compressed_part;
 	BOOL compressed;
 
-	ntfs_log_enter("Entering for inode 0x%llx, attr 0x%x.\n",
-			(unsigned long long)na->ni->mft_no,
-			le32_to_cpu(na->type));
+	ntfs_log_enter("Entering for inode 0x%llx, attr 0x%lx.\n",
+		(unsigned long long) ((na && na->ni) ? na->ni->mft_no : 0),
+		(unsigned long) (na ? le32_to_cpu(na->type) : 0));
 	
 	if (!na || !na->ni || !na->ni->vol) {
 		errno = EINVAL;
@@ -4122,8 +4126,10 @@ int ntfs_resident_attr_record_add(ntfs_inode *ni, ATTR_TYPES type,
 	s32 offset;
 	ntfs_inode *base_ni;
 
-	ntfs_log_trace("Entering for inode 0x%llx, attr 0x%x, flags 0x%x.\n",
-		(long long) ni->mft_no, (unsigned) le32_to_cpu(type), (unsigned) le16_to_cpu(data_flags));
+	ntfs_log_trace("Entering for inode 0x%llx, attr 0x%lx, flags 0x%lx.\n",
+		(long long) (ni ? ni->mft_no : 0),
+		(unsigned long) le32_to_cpu(type),
+		(unsigned long) le16_to_cpu(data_flags));
 
 	if (!ni || (!name && name_len)) {
 		errno = EINVAL;
@@ -4256,9 +4262,12 @@ int ntfs_non_resident_attr_record_add(ntfs_inode *ni, ATTR_TYPES type,
 	s32 offset;
 
 	ntfs_log_trace("Entering for inode 0x%llx, attr 0x%x, lowest_vcn %lld, "
-			"dataruns_size %d, flags 0x%x.\n",
-			(long long) ni->mft_no, (unsigned) le32_to_cpu(type),
-			(long long) lowest_vcn, dataruns_size, (unsigned) le16_to_cpu(flags));
+		"dataruns_size %d, flags 0x%x.\n",
+		(long long) (ni ? ni->mft_no : 0),
+		(unsigned) le32_to_cpu(type),
+		(long long) lowest_vcn,
+		dataruns_size,
+		(unsigned) le16_to_cpu(flags));
 
 	if (!ni || dataruns_size <= 0 || (!name && name_len)) {
 		errno = EINVAL;

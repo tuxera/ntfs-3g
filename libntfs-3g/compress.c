@@ -785,9 +785,13 @@ s64 ntfs_compressed_attr_pread(ntfs_attr *na, s64 pos, s64 count, void *b)
 	unsigned int cb_clusters;
 	s64 nr_cbs;
 
-	ntfs_log_trace("Entering for inode 0x%llx, attr 0x%x, pos 0x%llx, count 0x%llx.\n",
-			(unsigned long long)na->ni->mft_no, le32_to_cpu(na->type),
-			(long long)pos, (long long)count);
+	ntfs_log_trace("Entering for inode 0x%llx, attr 0x%lx, pos 0x%llx, "
+		"count 0x%llx.\n",
+		(unsigned long long) ((na && na->ni) ? na->ni->mft_no : 0),
+		(unsigned long) (na ? le32_to_cpu(na->type) : 0),
+		(long long) pos,
+		(long long) count);
+
 	data_flags = na->data_flags;
 	compression = na->ni->flags & FILE_ATTR_COMPRESSED;
 	if (!na || !na->ni || !na->ni->vol || !b

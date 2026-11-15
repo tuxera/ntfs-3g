@@ -1972,7 +1972,8 @@ int ntfs_mft_record_free(ntfs_volume *vol, ntfs_inode *ni)
 	u16 seq_no;
 	le16 old_seq_no;
 
-	ntfs_log_trace("Entering for inode 0x%llx.\n", (long long) ni->mft_no);
+	ntfs_log_trace("Entering for inode 0x%llx.\n",
+		(long long) (ni ? ni->mft_no : 0));
 
 	if (!vol || !vol->mftbmp_na || !ni) {
 		errno = EINVAL;
