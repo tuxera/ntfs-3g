@@ -239,7 +239,8 @@ static int replaceusa(struct BUFFER *buffer, unsigned int lth)
 					buf[j*NTFSBLKLTH - 2] = buf[xusa + 2*j];
 					buf[j*NTFSBLKLTH - 1] = buf[xusa + 2*j + 1];
 				} else {
-					printf("* Update sequence number %d does not match\n",j);
+					printf("* Update sequence number %u "
+						"does not match\n", j);
 					err = TRUE;
 				}
 		}
@@ -388,7 +389,7 @@ static const struct BUFFER *read_buffer(CONTEXT *ctx, unsigned int num)
 			buffer->safe = !replaceusa(buffer, blocksz);
 		} else {
 			buffer->safe = FALSE;
-			fprintf(stderr,"** Could not read block %d\n", rnum);
+			fprintf(stderr,"** Could not read block %u\n", rnum);
 		}
 	}
 	return (buffer && buffer->safe ? buffer : (const struct BUFFER*)NULL);
@@ -470,13 +471,18 @@ static void showdate(const char *text, le64 lestamp)
 			mon = days/31 + 1;
 			days -= 31*(mon - 1) - 1;
 		}
-if (mon > 12)
-{
-printf("** Bad day stamp %lld days %lu mon %d year %u\n",
-(long long)stamp,(unsigned long)days,mon,year);
-}
-		printf("%s %02u %3s %4u\n",text,
-			(unsigned int)days,months[mon-1],(unsigned int)year);
+
+		if (mon > 12) {
+			printf("** Bad day stamp %lld days %lu mon %d year "
+				"%u\n",
+				(long long) stamp, (unsigned long) days, mon,
+				year);
+		}
+		else {
+			printf("%s %02u %3s %4u\n",
+				text, (unsigned int) days, months[mon - 1],
+				(unsigned int) year);
+		}
 	}
 }
 
@@ -1270,10 +1276,10 @@ static int refresh_attributes(const struct ACTION_RECORD *firstaction)
 					len = getle16(buf, i + 2);
 					key = getle16(buf, i);
 					if (len > 510) {
-						printf("** Error : bad"
-							" attribute name"
-							" length %d\n",
-							len);
+						printf("** Error : bad "
+							"attribute name length "
+							"%lu\n",
+							(unsigned long) len);
 						key = 0;
 					}
 					if (key) { /* Apparently, may have to stop before reaching the end */
@@ -1331,10 +1337,10 @@ static void fixup(CONTEXT *ctx, const LOG_RECORD *logr, const char *buf,
 		length = le16_to_cpu(logr->undo_length);
 	}
 	if (redo)
-		printf("redo fixup %dR %s attr 0x%x offs 0x%x\n",
+		printf("redo fixup %uR %s attr 0x%x offs 0x%x\n",
 			actionnum, actionname(action), attr, offs);
 	else
-		printf("undo fixup %dU %s attr 0x%x offs 0x%x\n",
+		printf("undo fixup %uU %s attr 0x%x offs 0x%x\n",
 			actionnum, actionname(action), attr, offs);
 	switch (action) {
 	case InitializeFileRecordSegment : /* 2 */
@@ -1837,8 +1843,8 @@ static void fixup(CONTEXT *ctx, const LOG_RECORD *logr, const char *buf,
 				l = le16_to_cpu(*(const le16*)&buf[i+2]);
 				key = le16_to_cpu(*(const le16*)&buf[i]);
 				if (l > 510) {
-					printf("** Error : bad attribute name"
-							" length %d\n",l);
+					printf("** Error : bad attribute name "
+						"length %u\n", l);
 					key = 0;
 				}
 		 /* Apparently, may have to stop before reaching the end */
@@ -1926,7 +1932,7 @@ static void detaillogr(CONTEXT *ctx, const LOG_RECORD *logr)
 		for (i=0; i<le16_to_cpu(logr->lcns_to_follow)
 						&& (i<SHOWLISTS); i++) {
 			lcn = sle64_to_cpu(logr->lcn_list[i]);
-			printf("  (%d offs 0x%x) lcn    %016llx",i,
+			printf("  (%u offs 0x%x) lcn    %016llx", i,
 				(int)(8*i + sizeof(LOG_RECORD) - 8),
 				(long long)lcn);
 			lcn &= 0xffffffffffffULL;
@@ -2004,24 +2010,26 @@ static void detaillogr(CONTEXT *ctx, const LOG_RECORD *logr)
 
 		printf("redo 0x%x (%u) undo 0x%x (%u) extra 0x%x (%d)\n",
 			redo,
-			(int)(((le16_to_cpu(logr->redo_length) - 1) | 7) + 1),
+			(unsigned int)
+			(((le16_to_cpu(logr->redo_length) - 1) | 7) + 1),
 			undo,
-			(int)(((le16_to_cpu(logr->undo_length) - 1) | 7) + 1),
+			(unsigned int)
+			(((le16_to_cpu(logr->undo_length) - 1) | 7) + 1),
 			extra,
-			(int)(end > extra ? end - extra : 0));
+			(int) (end > extra ? end - extra : 0));
 
 		if (logr->redo_length && (get_redo_offset(logr) != redo))
 			printf("** Unexpected redo offset 0x%x %u (%u)\n",
-				get_redo_offset(logr),(int)redo,
-				(int)le16_to_cpu(logr->lcns_to_follow));
+				get_redo_offset(logr), redo,
+				le16_to_cpu(logr->lcns_to_follow));
 		if (logr->undo_length && (get_undo_offset(logr) != undo))
 			printf("** Unexpected undo offset 0x%x %u (%u)\n",
-				get_undo_offset(logr),(int)undo,
-				(int)le16_to_cpu(logr->lcns_to_follow));
+				get_undo_offset(logr), undo,
+				le16_to_cpu(logr->lcns_to_follow));
 		if (get_extra_offset(logr) != extra)
 			printf("** Unexpected extra offset 0x%x %u (%u)\n",
-				get_extra_offset(logr),(int)extra,
-				(int)le16_to_cpu(logr->lcns_to_follow));
+				get_extra_offset(logr), extra,
+				le16_to_cpu(logr->lcns_to_follow));
 
 		if (extra <= end)
 		{
@@ -2542,13 +2550,16 @@ static u16 overlapshow(CONTEXT *ctx, u16 k, u32 blk, const struct BUFFER *buf,
 				likely = likelyop((LOG_RECORD*)fullrec);
 				actionnum++;
 				if (optv) {
-					printf("\nOverlapping record %u at 0x%x"
-						" size %d (next at 0x%x)\n",
-						(int)actionnum,(int)k,
-						(int)size, (int)(k + size));
-					printf("Overlap marked for block %ld"
-						" space %d likely %d\n",
-						(long)blk,(int)space,likely);
+					printf("\nOverlapping record %u at "
+						"0x%x size %lu (next at "
+						"0x%lx)\n",
+						actionnum, k,
+						(unsigned long) size,
+						(unsigned long) (k + size));
+					printf("Overlap marked for block %lu "
+						"space %lu likely %d\n",
+						(unsigned long) blk,
+						(unsigned long) space, likely);
 				}
 				if (likely)
 					showlogr(ctx, k,
@@ -2574,8 +2585,9 @@ static u16 overlapshow(CONTEXT *ctx, u16 k, u32 blk, const struct BUFFER *buf,
 			 * the real maximum.
 			 */
 				if (optv)
-					printf("More than two blocks required"
-						" (size %lu)\n",(long)size);
+					printf("More than two blocks required "
+						"(size %lu)\n",
+						(unsigned long) size);
 				memcpy(fullrec,&data[k],space);
 
 				skip = (size - space - 1)/nextspace;
@@ -2610,9 +2622,11 @@ static u16 overlapshow(CONTEXT *ctx, u16 k, u32 blk, const struct BUFFER *buf,
 				actionnum++;
 				if (optv) {
 					printf("\nBig overlapping record %u at "
-						"0x%x size %u (next at 0x%x)\n",
-						(int)actionnum,(int)k,(int)size,
-						(int)(k + size));
+						"0x%x size %lu (next at "
+						"0x%x)\n",
+						actionnum, k,
+						(unsigned long) size,
+						(int) (k + size));
 					printf("Overlap marked for block %ld"
 						" space %d likely %d\n",
 						(long)blk,(int)space,likely);
@@ -2631,13 +2645,16 @@ static u16 overlapshow(CONTEXT *ctx, u16 k, u32 blk, const struct BUFFER *buf,
 				if (next == blkheadsz)
 					skip++;
 				if (optv)
-					printf("Next record expected in"
-						" block %lu index 0x%x\n",
-						(long)(blk + skip + 1),next);
+					printf("Next record expected in block "
+						"%lu index 0x%lx\n",
+						(unsigned long)
+						(blk + skip + 1),
+						(unsigned long) next);
 					/* Quick check, with no consequences */
 				if (firstrecord(skip,buf,buf) != next)
-					printf("** Error next != firstrecord"
-						" after block %d\n",blk);
+					printf("** Error next != firstrecord "
+						"after block %lu\n",
+						(unsigned long) blk);
 				k += size - blocksz + blkheadsz;
 			}
 			if (!likely)
@@ -3746,7 +3763,7 @@ static int walkback(CONTEXT *ctx, const struct BUFFER *buf, u32 blk,
 						buf, prevbuf, nextbuf);
 		} else {
 			fprintf(stderr,"** Could not read block %lu\n",
-								(long)prevblk);
+				(unsigned long) prevblk);
 			state = T_ERR;
 		}
 	}
@@ -3923,7 +3940,8 @@ static int block_sequence(CONTEXT *ctx)
 	latest_lsn = final_lsn;
 	blk = (final_lsn & offset_mask) >> (blockbits - 3);
 	if (optv > 1)
-		printf("final lsn %llx in blk %d\n",(long long)final_lsn,blk);
+		printf("final lsn %llx in blk %u\n",
+			(long long) final_lsn, blk);
 	return (blk);
 }
 
@@ -4025,7 +4043,8 @@ static int walk(CONTEXT *ctx)
 				break;
 			}
 		} else {
-			fprintf(stderr,"* Could not read block %d\n",nextblk);
+			fprintf(stderr,"* Could not read block %lu\n",
+				(unsigned long) nextblk);
 			if (ctx->vol) {
 			/* In full mode, ignore errors on restart blocks */
 				if (blk >= RSTBLKS) {
