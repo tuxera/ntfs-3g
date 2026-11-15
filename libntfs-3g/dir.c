@@ -252,7 +252,7 @@ u64 ntfs_inode_lookup_by_name(ntfs_inode *dir_ni,
 	VCN vcn;
 	u64 mref = 0;
 	s64 br;
-	ntfs_volume *vol = dir_ni->vol;
+	ntfs_volume *vol;
 	ntfs_attr_search_ctx *ctx;
 	INDEX_ROOT *ir;
 	INDEX_ENTRY *ie;
@@ -270,6 +270,8 @@ u64 ntfs_inode_lookup_by_name(ntfs_inode *dir_ni,
 		errno = EINVAL;
 		return -1;
 	}
+
+	vol = dir_ni->vol;
 
 	ctx = ntfs_attr_get_search_ctx(dir_ni, NULL);
 	if (!ctx)
