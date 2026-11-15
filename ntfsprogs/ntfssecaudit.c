@@ -1110,13 +1110,15 @@ static void showsid(const char *attr, u32 off, const char *prefix, int level)
 	}
 	if (!known)
 		printf("%*cUnknown SID\n",-level,marker);
-	printf("%*c%shex S-%x-",-level,marker,prefix,attr[off] & 255);
+	printf("%*c%shex S-%x-",
+		-level, marker, prefix, (unsigned int) (attr[off] & 255));
 	printf("%llx",(long long)auth);
 	for (i=0; i<cnt; i++)
 		printf("-%lx", (unsigned long)get4l(attr, off + 8 + 4*i));
 	printf("\n");
-	printf("%*c%sdec S-%u-",-level,marker,prefix,attr[off] & 255);
-	printf("%llu",(long long)auth);
+	printf("%*c%sdec S-%u-",
+		-level, marker, prefix, (unsigned int) (attr[off] & 255));
+	printf("%llu", (unsigned long long) auth);
 	for (i=0; i<cnt; i++)
 		printf("-%lu", (unsigned long)get4l(attr, off + 8 + 4*i));
 	printf("\n");
@@ -1209,7 +1211,7 @@ static void showownership(const char *attr)
 				printf("# %s S-%d-",prefix,sid[0] & 255);
 			else
 				printf("%s S-%d-",prefix,sid[0] & 255);
-			printf("%llu",(long long)auth);
+			printf("%llu", (unsigned long long) auth);
 			for (i=0; i<cnt; i++)
 				printf("-%lu",
 					(unsigned long)get4l(sid, 8 + 4*i));
@@ -3330,8 +3332,9 @@ static void basictest(int kind, BOOL isdir, const SID *owner, const SID *group)
 		}
 	}
 	printf("%lu ACLs built from mode, %lu ACE built, mean count %lu.%02lu\n",
-		(unsigned long)count,(unsigned long)acecount,
-		(unsigned long)acecount/count,acecount*100L/count%100L);
+		(unsigned long) count, (unsigned long) acecount,
+		(unsigned long) (acecount / count),
+		(unsigned long) (acecount * 100UL / count % 100UL));
 	if (acecount != expectcnt[kind]) {
 		printf("** Error : ACE count %lu instead of %lu\n",
 			(unsigned long)acecount,
@@ -4020,7 +4023,8 @@ static BOOL proposal(const char *name, const char *attr)
 			printf("%d::",uid);
 		else
 			printf("user::");
-		printf("S-%d-%llu",attr[uoff] & 255,(long long)uauth);
+		printf("S-%d-%llu",
+			attr[uoff] & 255, (unsigned long long) uauth);
 		for (i=0; i<ucnt; i++)
 			printf("-%lu",
 				(unsigned long)get4l(attr, uoff + 8 + 4*i));
@@ -4029,13 +4033,15 @@ static BOOL proposal(const char *name, const char *attr)
 			printf(":%d:",gid);
 		else
 			printf(":group:");
-		printf("S-%d-%llu",attr[goff] & 255,(long long)gauth);
+		printf("S-%d-%llu",
+			attr[goff] & 255, (unsigned long long) gauth);
 		for (i=0; i<gcnt; i++)
 			printf("-%lu",
 				(unsigned long)get4l(attr, goff + 8 + 4*i));
 		printf("\n");
 			/* generic rule, based on group */
-		printf("::S-%d-%llu",attr[goff] & 255,(long long)gauth);
+		printf("::S-%d-%llu",
+			attr[goff] & 255, (unsigned long long) gauth);
 		for (i=0; i<gcnt-1; i++)
 			printf("-%lu",
 				(unsigned long)get4l(attr, goff + 8 + 4*i));
@@ -4304,7 +4310,7 @@ static void showfull(const char *fullname, BOOL isdir)
 			printf("   (Failed)\n");
 			printf("** Could not get security data of ");
 			printname(stdout, fullname);
-			printf(", partsz %d\n", partsz);
+			printf(", partsz %lu\n", (unsigned long) partsz);
 			printerror(stdout);
 			errors++;
 		}
@@ -4785,15 +4791,29 @@ static BOOL listfiles(const char *volume, const char *root)
 				err = recurseshow(root);
 				printf("Summary\n");
 				count = 0;
-				for (i=0; i<(MAXSECURID + (1 << SECBLKSZ) - 1)/(1 << SECBLKSZ); i++)
-					if (securdata[i])
-						for (j=0; j<(1 << SECBLKSZ); j++)
-							if (securdata[i][j].filecount) {
-								printf("Key 0x%x : %d files, mode 0%03o\n",
-									i*(1 << SECBLKSZ)+j,securdata[i][j].filecount,
-									securdata[i][j].mode);
-								count++;
-							}
+				for (i = 0;
+					i < (MAXSECURID + (1 << SECBLKSZ) - 1) /
+					(1 << SECBLKSZ); i++)
+				{
+					if (!securdata[i]) {
+						continue;
+					}
+
+					for (j = 0; j < (1 << SECBLKSZ); j++) {
+						if (!securdata[i][j].filecount)
+						{
+							continue;
+						}
+
+						printf("Key 0x%x : %u files, "
+							"mode 0%03o\n",
+							i * (1 << SECBLKSZ) + j,
+							securdata[i][j].
+							filecount,
+							securdata[i][j].mode);
+						count++;
+					}
+				}
 				printf("%d security keys\n",count);
 			} else
 				err = singleshow(root);
@@ -5050,7 +5070,8 @@ static int audit_sds(BOOL second)
 				size = ntfs_read_sds(ntfs_context,
 					(char*)&attr[20],entryalsz,offset + 20);
 				if (opt_v)
-					printf("\nAt offset 0x%lx got %lu bytes\n",(long)offset,(long)size);
+					printf("\nAt offset 0x%x got %d "
+						"bytes\n", offset, size);
 			} else {
 				printf("** Security attribute is too long (%ld bytes) - stopping\n",
 					(long)entryalsz);
@@ -5060,7 +5081,8 @@ static int audit_sds(BOOL second)
 				done = TRUE;
 			else {
 				if (opt_v) {
-					printf("Entry size %d bytes\n",entrysz);
+					printf("Entry size %u bytes\n",
+						entrysz);
 					hexdump(&attr[20],size,8);
 				}
 
