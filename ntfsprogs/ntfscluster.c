@@ -290,6 +290,10 @@ static int info(ntfs_volume *vol)
 	int inuse = 0;
 
 	m_ctx = mft_get_search_ctx(vol);
+	if (!m_ctx) {
+		return -1;
+	}
+
 	m_ctx->flags_search = FEMR_IN_USE | FEMR_METADATA | FEMR_BASE_RECORD | FEMR_NOT_BASE_RECORD;
 	while (mft_next_record(m_ctx) == 0) {
 
