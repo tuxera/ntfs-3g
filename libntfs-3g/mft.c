@@ -1604,12 +1604,9 @@ found_free_rec:
 	ni->creation_time = ni->last_data_change_time =
 			ni->last_mft_change_time =
 			ni->last_access_time = ntfs_current_time();
-	/* Update the default mft allocation position if it was used. */
-	if (!base_ni)
-		vol->mft_data_pos = bit + 1;
 	/* Return the opened, allocated inode of the allocated mft record. */
 	ntfs_log_error("allocated %sinode %lld\n",
-			base_ni ? "extent " : "", (long long)bit);
+			"extent ", (long long)bit);
 out:
 	ntfs_log_leave("\n");	
 	return ni;
