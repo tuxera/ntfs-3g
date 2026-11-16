@@ -3878,10 +3878,10 @@ static const struct BUFFER *find_latest_block(CONTEXT *ctx, u32 baseblk,
 static int block_sequence(CONTEXT *ctx)
 {
 	const struct BUFFER *buf;
-	int blk;
-	int k;
-	int target_blk;
-	int latest_blk;
+	unsigned int blk;
+	unsigned int k;
+	unsigned int target_blk;
+	unsigned int latest_blk;
 	s64 final_lsn;
 	s64 last_lsn;
 	s64 last_lsn12;
