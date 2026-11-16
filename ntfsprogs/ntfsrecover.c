@@ -362,6 +362,9 @@ static const struct BUFFER *read_buffer(CONTEXT *ctx, unsigned int num)
 	if (!buffer) {
 		buffer = (struct BUFFER*)
 			malloc(sizeof(struct BUFFER) + blocksz);
+		if (!buffer) {
+			return NULL;
+		}
 		buffer->size = blocksz;
 		buffer->rnum = num + 1; /* forced to being read */
 		buffer->safe = FALSE;
@@ -4030,7 +4033,7 @@ static int walk(CONTEXT *ctx)
 						(int)nextblk,(int)pos);
 					pos -= (blocksz - blkheadsz);
 					nextblk++;
-					}
+				}
 				if ((blocksz - pos) < LOG_RECORD_HEAD_SZ) {
 					pos = 0;
 					nextblk++;
@@ -4046,7 +4049,9 @@ static int walk(CONTEXT *ctx)
 				}
 				break;
 			}
-		} else {
+		}
+
+		if (!nextbuf) {
 			fprintf(stderr,"* Could not read block %lu\n",
 				(unsigned long) nextblk);
 			if (ctx->vol) {
