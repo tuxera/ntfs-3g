@@ -5433,7 +5433,7 @@ static int ntfs_resident_attr_resize_i(ntfs_attr *na, const s64 newsize,
 	}
 
 	/* Try to make other attributes non-resident and retry each time. */
-	ntfs_attr_init_search_ctx(ctx, NULL, na->ni->mrec);
+	ntfs_attr_init_search_ctx(ctx, na->ni, na->ni->mrec);
 	while (!ntfs_attr_lookup(AT_UNUSED, NULL, 0, 0, 0, NULL, 0, ctx)) {
 		ntfs_attr *tna;
 		ATTR_RECORD *a;
