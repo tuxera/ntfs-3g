@@ -310,6 +310,10 @@ struct ATTR *getattrentry(unsigned int key, unsigned int lth)
 			} else {
 				attrtable = (struct ATTR**)
 						malloc(sizeof(struct ATTR*));
+				if (!attrtable) {
+					free(pa);
+					return NULL;
+				}
 				attrtable[0] = pa;
 			}
 			pa->key = key;
