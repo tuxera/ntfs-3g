@@ -683,8 +683,9 @@ ntfs_inode *ntfs_pathname_to_inode(ntfs_volume *vol, ntfs_inode *parent,
 
 	p = ascii;
 	/* Remove leading /'s. */
-	while (p && *p && *p == PATH_SEP)
+	while (*p == PATH_SEP) {
 		p++;
+	}
 #if CACHE_INODE_SIZE
 	fullname = p;
 	if (p[0] && (p[strlen(p)-1] == PATH_SEP))
