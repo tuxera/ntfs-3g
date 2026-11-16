@@ -1568,19 +1568,21 @@ static void resize_cache(struct SECURITY_CONTEXT *scx,
 /*
  *	Enter uid, gid and mode into cache, if possible
  *
- *	returns the updated or created cache entry,
- *	or NULL if not possible (typically if there is no
- *		security id associated)
+ *      Returns 0 on success and non-0 on error. If successful, then the
+ *      updated or created cache entry is placed in in *out_permissions,
+ *      may be NULL if not possible (typically if there is no security
+ *      id associated)
  */
 
-#if POSIXACLS
-static struct CACHED_PERMISSIONS *enter_cache(struct SECURITY_CONTEXT *scx,
+__attribute__ ((warn_unused_result))
+static int enter_cache(struct SECURITY_CONTEXT *scx,
 		ntfs_inode *ni, uid_t uid, gid_t gid,
-		struct POSIX_SECURITY *pxdesc)
+#if POSIXACLS
+		struct POSIX_SECURITY *pxdesc,
 #else
-static struct CACHED_PERMISSIONS *enter_cache(struct SECURITY_CONTEXT *scx,
-		ntfs_inode *ni, uid_t uid, gid_t gid, mode_t mode)
+		mode_t mode,
 #endif
+		struct CACHED_PERMISSIONS **out_permissions)
 {
 	struct CACHED_PERMISSIONS *cacheentry;
 	struct CACHED_PERMISSIONS *cacheblock;
@@ -1650,6 +1652,9 @@ static struct CACHED_PERMISSIONS *enter_cache(struct SECURITY_CONTEXT *scx,
 				cacheblock = (struct CACHED_PERMISSIONS*)
 					malloc(sizeof(struct CACHED_PERMISSIONS)
 						<< CACHE_PERMISSIONS_BITS);
+				if (!cacheblock) {
+					return -1;
+				}
 				pcache->cachetable[index1] = cacheblock;
 				for (i=0; i<(1 << CACHE_PERMISSIONS_BITS); i++)
 					cacheblock[i].valid = 0;
@@ -1724,7 +1729,12 @@ static struct CACHED_PERMISSIONS *enter_cache(struct SECURITY_CONTEXT *scx,
 		}
 #endif
 	}
-	return (cacheentry);
+
+	if (out_permissions) {
+		*out_permissions = (cacheentry);
+	}
+
+	return 0;
 }
 
 /*
@@ -2147,11 +2157,18 @@ static int ntfs_get_perm(struct SECURITY_CONTEXT *scx,
 				}
 				if (test_nino_flag(ni, v3_Extensions)
 				    && (perm >= 0)) {
-					enter_cache(scx, ni, uid,
-							gid, pxdesc);
+					if (enter_cache(scx, ni, uid,
+							gid, pxdesc, NULL))
+					{
+						perm = -1;
+					}
 				}
 				if (pxdesc) {
-					perm = access_check_posix(scx,pxdesc,request,uid,gid);
+					if (perm >= 0) {
+						perm = access_check_posix(scx,
+							pxdesc, request, uid,
+							gid);
+					}
 					free(pxdesc);
 				}
 				free(securattr);
@@ -2239,8 +2256,17 @@ int ntfs_get_posix_acl(struct SECURITY_CONTEXT *scx, ntfs_inode *ni,
 #endif
 					gid = ntfs_find_group(scx->mapping[MAPGROUPS],gsid);
 					if (pxdesc->tagsset & POSIX_ACL_EXTENSIONS)
-					enter_cache(scx, ni, uid,
-							gid, pxdesc);
+						if (enter_cache(scx, ni, uid,
+							gid, pxdesc, NULL))
+						{
+							if (!cached) {
+								free(pxdesc);
+							}
+
+							pxdesc = (struct
+								POSIX_SECURITY*)
+								NULL;
+						}
 				}
 				free(securattr);
 			} else
@@ -2371,8 +2397,11 @@ static int ntfs_get_perm(struct SECURITY_CONTEXT *scx,
 				}
 				if (test_nino_flag(ni, v3_Extensions)
 				    && (perm >= 0)) {
-					enter_cache(scx, ni, uid,
-							gid, perm);
+					if (enter_cache(scx, ni, uid,
+							gid, perm, NULL))
+					{
+						perm = -1;
+					}
 				}
 				free(securattr);
 			} else {
@@ -2534,13 +2563,19 @@ int ntfs_get_owner_mode(struct SECURITY_CONTEXT *scx,
 					stbuf->st_gid = ntfs_find_group(scx->mapping[MAPGROUPS],gsid);
 					stbuf->st_mode =
 					    (stbuf->st_mode & ~07777) + perm;
+					if (enter_cache(scx, ni, stbuf->st_uid,
+						stbuf->st_gid,
 #if POSIXACLS
-					enter_cache(scx, ni, stbuf->st_uid,
-						stbuf->st_gid, pxdesc);
-					free(pxdesc);
+						pxdesc,
 #else
-					enter_cache(scx, ni, stbuf->st_uid,
-						stbuf->st_gid, perm);
+						perm,
+#endif
+						NULL))
+					{
+						perm = -1;
+					}
+#if POSIXACLS
+					free(pxdesc);
 #endif
 				}
 				free(securattr);
@@ -2623,11 +2658,14 @@ static struct POSIX_SECURITY *inherit_posix(struct SECURITY_CONTEXT *scx,
 					 * if there is a securid
 					 */
 				}
-				if (test_nino_flag(dir_ni, v3_Extensions)) {
-					enter_cache(scx, dir_ni, uid,
-							gid, pxdesc);
+				if (test_nino_flag(dir_ni, v3_Extensions) &&
+					enter_cache(scx, dir_ni, uid, gid,
+						pxdesc, NULL))
+				{
+					/* Error entering permissions into
+					 * cache. Just return NULL. */
 				}
-				if (scx->vol->secure_flags
+				else if (scx->vol->secure_flags
 							& (1 << SECURITY_ACL))
 					pydesc = ntfs_build_inherited_posix(
 						pxdesc, mode,
