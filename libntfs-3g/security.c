@@ -1584,6 +1584,7 @@ static int enter_cache(struct SECURITY_CONTEXT *scx,
 #endif
 		struct CACHED_PERMISSIONS **out_permissions)
 {
+	int res = 0;
 	struct CACHED_PERMISSIONS *cacheentry;
 	struct CACHED_PERMISSIONS *cacheblock;
 	struct PERMISSIONS_CACHE *pcache;
@@ -1626,6 +1627,7 @@ static int enter_cache(struct SECURITY_CONTEXT *scx,
 				} else {
 					cacheentry->valid = 0;
 					cacheentry = (struct CACHED_PERMISSIONS*)NULL;
+					goto out;
 				}
 				cacheentry->mode = pxdesc->mode & 07777;
 			} else
@@ -1653,7 +1655,8 @@ static int enter_cache(struct SECURITY_CONTEXT *scx,
 					malloc(sizeof(struct CACHED_PERMISSIONS)
 						<< CACHE_PERMISSIONS_BITS);
 				if (!cacheblock) {
-					return -1;
+					res = -1;
+					goto out;
 				}
 				pcache->cachetable[index1] = cacheblock;
 				for (i=0; i<(1 << CACHE_PERMISSIONS_BITS); i++)
@@ -1673,6 +1676,7 @@ static int enter_cache(struct SECURITY_CONTEXT *scx,
 						} else {
 							cacheentry->valid = 0;
 							cacheentry = (struct CACHED_PERMISSIONS*)NULL;
+							goto out;
 						}
 						cacheentry->mode = pxdesc->mode & 07777;
 					} else
@@ -1729,12 +1733,12 @@ static int enter_cache(struct SECURITY_CONTEXT *scx,
 		}
 #endif
 	}
-
-	if (out_permissions) {
+out:
+	if (!res && out_permissions) {
 		*out_permissions = (cacheentry);
 	}
 
-	return 0;
+	return res;
 }
 
 /*
