@@ -2790,12 +2790,25 @@ static void update_bootsector(ntfs_resize_t *r)
 	if (vol->dev->d_ops->read(vol->dev, bs, bs_size) == -1)
 		perr_exit("read() error");
 
-	if (bs->bpb.sectors_per_cluster > 128)
+	if ((bs->bpb.sectors_per_cluster >= 240) &&
+		(bs->bpb.sectors_per_cluster <= 253))
+	{
 		bs->number_of_sectors = cpu_to_sle64(r->new_volume_size
 				<< (256 - bs->bpb.sectors_per_cluster));
-	else
+	}
+	else if (bs->bpb.sectors_per_cluster &&
+		!(bs->bpb.sectors_per_cluster &
+		(bs->bpb.sectors_per_cluster - 1)) &&
+		bs->bpb.sectors_per_cluster <= 128)
+	{
 		bs->number_of_sectors = cpu_to_sle64(r->new_volume_size *
 				bs->bpb.sectors_per_cluster);
+	}
+	else {
+		err_exit("Invalid number of sectors per cluster in the NTFS "
+			"boot sector: %u\n",
+			bs->bpb.sectors_per_cluster);
+	}
 
 	if (r->mftmir_old || (r->mirr_from == MIRR_MFT)) {
 		r->progress.flags |= NTFS_PROGBAR_SUPPRESS;

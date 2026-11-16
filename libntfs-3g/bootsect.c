@@ -62,7 +62,7 @@ BOOL ntfs_boot_sector_is_ntfs(NTFS_BOOT_SECTOR *b)
 {
 	u32 i;
 	BOOL ret = FALSE;
-	u16 sectors_per_cluster;
+	u32 sectors_per_cluster;
 
 	ntfs_log_debug("Beginning bootsector check.\n");
 
@@ -83,10 +83,16 @@ BOOL ntfs_boot_sector_is_ntfs(NTFS_BOOT_SECTOR *b)
 	ntfs_log_debug("Checking sectors per cluster.\n");
 	switch (b->bpb.sectors_per_cluster) {
 	case 1: case 2: case 4: case 8: case 16: case 32: case 64: case 128:
+		sectors_per_cluster = b->bpb.sectors_per_cluster;
 		break;
 	default:
-		if ((b->bpb.sectors_per_cluster < 240)
-		    || (b->bpb.sectors_per_cluster > 253)) {
+		if ((b->bpb.sectors_per_cluster >= 240) &&
+			(b->bpb.sectors_per_cluster <= 253))
+		{
+			sectors_per_cluster =
+				((u32) 1) << (256 - b->bpb.sectors_per_cluster);
+		}
+		else {
 			if (b->bpb.sectors_per_cluster > 128)
 				ntfs_log_error("Unexpected sectors"
 					" per cluster value (code 0x%x)\n",
@@ -100,10 +106,6 @@ BOOL ntfs_boot_sector_is_ntfs(NTFS_BOOT_SECTOR *b)
 	}
 
 	ntfs_log_debug("Checking cluster size.\n");
-	if (b->bpb.sectors_per_cluster > 128)
-		sectors_per_cluster = 1 << (256 - b->bpb.sectors_per_cluster);
-	else
-		sectors_per_cluster = b->bpb.sectors_per_cluster;
 	i = (u32)le16_to_cpu(b->bpb.bytes_per_sector) * sectors_per_cluster;
 	if (i > NTFS_MAX_CLUSTER_SIZE) {
 		ntfs_log_error("Unexpected cluster size (%d).\n", i);
@@ -208,7 +210,17 @@ int ntfs_boot_sector_parse(ntfs_volume *vol, const NTFS_BOOT_SECTOR *bs)
 	 * below or equal the number_of_clusters) really belong in the
 	 * ntfs_boot_sector_is_ntfs but in this way we can just do this once.
 	 */
+
+	/* As this is a public library function, cppcheck complains here that
+	 * the bitshift could theoretically be larger than the C standard
+	 * considers defined behaviour.
+	 * In practice in all instances when calling 'ntfs_boot_sector_parse', a
+	 * call to 'ntfs_boot_sector_is_ntfs' precedes it and that function
+	 * validates the sectors per cluster value more carefully.
+	 * In effect we can't get here if the bitshift value is larger than 16
+	 * and the cppcheck warning is a false positive in practice. */
 	if (bs->bpb.sectors_per_cluster > 128)
+		/* cppcheck-suppress [shiftTooManyBits] */
 		sectors_per_cluster = 1 << (256 - bs->bpb.sectors_per_cluster);
 	else
 		sectors_per_cluster = bs->bpb.sectors_per_cluster;

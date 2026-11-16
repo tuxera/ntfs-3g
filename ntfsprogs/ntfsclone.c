@@ -2762,9 +2762,8 @@ int main(int argc, char **argv)
 				/* s64 offset */
 				0);
 			if (nbytes != sizeof(bs)) {
-				fprintf(stderr, "Error while reading "
-					"boot sector of NTFS volume: "
-					"%s\n",
+				fprintf(stderr, "Error while reading boot "
+					"sector of NTFS volume: %s\n",
 					strerror(errno));
 				exit(1);
 			}
@@ -2772,11 +2771,37 @@ int main(int argc, char **argv)
 			ntfs_sector_size =
 				/* Note: Misaligned? */
 				le16_to_cpu(bs.bpb.bytes_per_sector);
-			ntfs_cluster_size =
-				((u32) ntfs_sector_size) *
-				((bs.bpb.sectors_per_cluster > 128) ?
-				1 << (256 - bs.bpb.sectors_per_cluster)
-				: bs.bpb.sectors_per_cluster);
+
+			if ((bs.bpb.sectors_per_cluster >= 240) &&
+				(bs.bpb.sectors_per_cluster <= 253))
+			{
+				ntfs_cluster_size =
+					((u32) ntfs_sector_size) <<
+					(256 - bs.bpb.sectors_per_cluster);
+			}
+			else if (bs.bpb.sectors_per_cluster &&
+				!(bs.bpb.sectors_per_cluster &
+				(bs.bpb.sectors_per_cluster - 1)) &&
+				bs.bpb.sectors_per_cluster <= 128)
+			{
+				ntfs_cluster_size =
+					((u32) ntfs_sector_size) *
+					bs.bpb.sectors_per_cluster;
+			}
+			else {
+				fprintf(stderr, "Invalid number of sectors per "
+					"cluster in the NTFS boot sector: %u\n",
+					bs.bpb.sectors_per_cluster);
+				exit(1);
+			}
+
+			if (ntfs_cluster_size > NTFS_MAX_CLUSTER_SIZE) {
+				fprintf(stderr, "Invalid cluster size for an "
+					"NTFS volume: %lu\n",
+					(unsigned long) ntfs_cluster_size);
+				exit(1);
+			}
+
 			new_sectors_per_cluster =
 				ntfs_cluster_size / sector_size;
 			new_hidden_sectors =
