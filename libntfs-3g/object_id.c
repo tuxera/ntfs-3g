@@ -347,7 +347,7 @@ static int update_object_id(ntfs_inode *ni, ntfs_index_context *xo,
 			/* resize attribute */
 			res = ntfs_attr_truncate(na, (s64)sizeof(GUID));
 				/* write the object_id in attribute */
-			if (!res && value) {
+			if (!res) {
 				written = (int)ntfs_attr_pwrite(na,
 					(s64)0, (s64)sizeof(GUID),
 					&value->object_id);
