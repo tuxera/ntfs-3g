@@ -3284,11 +3284,11 @@ static u8 *get_mft_bitmap(expand_t *expand)
 			/* get the runlist of unnamed bitmap */
 	a = get_unnamed_attr(expand, AT_BITMAP, FILE_MFT);
 	ok = TRUE;
-	bitmap_size = sle64_to_cpu(a->allocated_size);
 	if (a
 	    && a->non_resident
-	    && ((bitmap_size << (vol->mft_record_size_bits + 3))
-			>= expand->mft_size)) {
+	    && (((bitmap_size = sle64_to_cpu(a->allocated_size)) <<
+			(vol->mft_record_size_bits + 3)) >= expand->mft_size))
+	{
 // rl in extent not implemented
 		rl = ntfs_mapping_pairs_decompress(expand->vol, a,
 						(runlist_element*)NULL);
