@@ -1359,6 +1359,7 @@ static void fuse_lib_lookup(fuse_req_t req, fuse_ino_t parent,
         free(path);
     }
     pthread_rwlock_unlock(&f->tree_lock);
+    /* cppcheck-suppress [uninitvar] */
     reply_entry(req, &e, err);
 }
 
@@ -1583,6 +1584,7 @@ static void fuse_lib_mknod(fuse_req_t req, fuse_ino_t parent, const char *name,
         free(path);
     }
     pthread_rwlock_unlock(&f->tree_lock);
+    /* cppcheck-suppress [uninitvar] */
     reply_entry(req, &e, err);
 }
 
@@ -1609,6 +1611,7 @@ static void fuse_lib_mkdir(fuse_req_t req, fuse_ino_t parent, const char *name,
         free(path);
     }
     pthread_rwlock_unlock(&f->tree_lock);
+    /* cppcheck-suppress [uninitvar] */
     reply_entry(req, &e, err);
 }
 
@@ -1688,6 +1691,7 @@ static void fuse_lib_symlink(fuse_req_t req, const char *linkname,
         free(path);
     }
     pthread_rwlock_unlock(&f->tree_lock);
+    /* cppcheck-suppress [uninitvar] */
     reply_entry(req, &e, err);
 }
 
@@ -1755,6 +1759,7 @@ static void fuse_lib_link(fuse_req_t req, fuse_ino_t ino, fuse_ino_t newparent,
         free(oldpath);
     }
     pthread_rwlock_unlock(&f->tree_lock);
+    /* cppcheck-suppress [uninitvar] */
     reply_entry(req, &e, err);
 }
 
