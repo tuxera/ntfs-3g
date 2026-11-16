@@ -3139,11 +3139,20 @@ int ntfs_set_posix_acl(struct SECURITY_CONTEXT *scx, ntfs_inode *ni,
 	struct POSIX_SECURITY *oldpxdesc;
 	struct POSIX_SECURITY *newpxdesc;
 
+	if (size > (INT_MAX * (u64) sizeof(struct POSIX_ACE)) +
+		sizeof(struct POSIX_ACL))
+	{
+		/* 'size' can't be represented as an int without truncation. */
+		errno = ERANGE;
+		return -1;
+	}
+
 	/* get the current pxsec, either from cache or from old attribute  */
 	res = -1;
 	deflt = !strcmp(name,"system.posix_acl_default");
 	if (size)
-		count = (size - sizeof(struct POSIX_ACL)) / sizeof(struct POSIX_ACE);
+		count = (int) ((size - sizeof(struct POSIX_ACL)) /
+			sizeof(struct POSIX_ACE));
 	else
 		count = 0;
 	isdir = (ni->mrec->flags & MFT_RECORD_IS_DIRECTORY) != const_cpu_to_le16(0);
