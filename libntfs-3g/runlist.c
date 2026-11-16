@@ -1827,10 +1827,12 @@ static void test_rl_dump_runlist(const runlist_element *rl)
 			if (ind > -LCN_ENOENT - 1)
 				ind = 3;
 			printf("%8lld %8s %8lld\n",
-				rl->vcn, lcn_str[ind], rl->length);
+				(long long) rl->vcn, lcn_str[ind],
+				(long long) rl->length);
 		} else
 			printf("%8lld %8lld %8lld\n",
-				rl->vcn, rl->lcn, rl->length);
+				(long long) rl->vcn, (long long) rl->lcn,
+				(long long) rl->length);
 		if (!rl->length)
 			break;
 	}
