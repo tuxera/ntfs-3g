@@ -3661,7 +3661,7 @@ static unsigned int getfull(char *attr, const char *fullname)
 {
 	static char part[MAXATTRSZ];
 	BIGSID ownsid = { 0 };
-	int xowner;
+	u32 xowner;
 	int ownersz;
 	u16 ownerfl;
 	u32 attrsz;
@@ -3674,7 +3674,7 @@ static unsigned int getfull(char *attr, const char *fullname)
 	if (ntfs_get_file_security(ntfs_context,fullname,
 				OWNER_SECURITY_INFORMATION,
 				(char*)part,MAXATTRSZ,&partsz)) {
-		xowner = get4l(part,4);
+		xowner = get4l(part, 4);
 		if (xowner) {
 			ownerfl = get2l(part,2);
 			ownersz = ntfs_sid_size((SID*)&part[xowner]);
