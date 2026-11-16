@@ -3467,6 +3467,9 @@ static TRISTATE backoverlap(CONTEXT *ctx, int blk,
 	    && (size > space)
 	    && (size < MAXRECSIZE)) {
 		fullrec = (char*)malloc(size);
+		if (!fullrec) {
+			return T_ERR;
+		}
 		memcpy(fullrec,&data[k],space);
 		if (size <= (space + nextspace))
 			memcpy(&fullrec[space], nextdata + blkheadsz,
