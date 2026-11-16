@@ -6946,7 +6946,9 @@ static int stuff_hole(ntfs_attr *na, const s64 pos)
 		else
 			buf = (char*)NULL;
 		if (buf || !size) {
-			memset(buf,0,size);
+			if (buf) {
+				memset(buf, 0, size);
+			}
 				/* stuff into current block */
 			if (begin_size
 			    && (ntfs_attr_pwrite(na,
