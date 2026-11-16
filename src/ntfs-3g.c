@@ -2722,7 +2722,8 @@ static int ntfs_fuse_rename_existing_dest(const char *old_path, const char *new_
 	if (!tmp)
 		return -errno;
 
-	ret = snprintf(tmp, len, "%s%s%010d", new_path, ext, ++ntfs_sequence);
+	ret = snprintf(tmp, len, "%s%s%010lu", new_path, ext,
+		(unsigned long) ++ntfs_sequence);
 	if (ret < 0 || (size_t) ret != len - 1) {
 		ntfs_log_error("snprintf failed: %d != %zu\n", ret, len - 1);
 		ret = -EOVERFLOW;

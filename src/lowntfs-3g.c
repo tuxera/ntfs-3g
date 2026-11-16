@@ -214,7 +214,7 @@ typedef struct fill_context {
 struct open_file {
 	struct open_file *next;
 	struct open_file *previous;
-	long long ghost;
+	unsigned long long ghost;
 	fuse_ino_t ino;
 	fuse_ino_t parent;
 	int state;
@@ -2825,7 +2825,7 @@ static int ntfs_fuse_rm(fuse_req_t req, fuse_ino_t parent, const char *name,
 			of->state |= CLOSE_GHOST;
 			of->parent = parent;
 			of->ghost = ++ctx->latest_ghost;
-			sprintf(ghostname,ghostformat,of->ghost);
+			sprintf(ghostname, ghostformat, of->ghost);
 				/* Generate unicode filename. */
 			ugname = (ntfschar*)NULL;
 			ugname_len = ntfs_mbstoucs(ghostname, &ugname);
@@ -2983,7 +2983,8 @@ static int ntfs_fuse_rename_existing_dest(fuse_req_t req, fuse_ino_t ino,
 	if (!tmp)
 		return -errno;
         
-	ret = snprintf(tmp, len, "%s%s%010d", newname, ext, ++ntfs_sequence);
+	ret = snprintf(tmp, len, "%s%s%010lu",
+		newname, ext, (unsigned long) ++ntfs_sequence);
 	if (ret < 0 || (size_t)ret != len - 1) {
 		ntfs_log_error("snprintf failed: %d != %zu\n", ret, len - 1);
 		ret = -EOVERFLOW;
@@ -3173,7 +3174,7 @@ out:
 		/* remove the associate ghost file (even if release failed) */
 	if (of) {
 		if (of->state & CLOSE_GHOST) {
-			sprintf(ghostname,ghostformat,of->ghost);
+			sprintf(ghostname, ghostformat, of->ghost);
 			ntfs_fuse_rm(req, of->parent, ghostname, RM_ANY);
 		}
 			/* remove from open files list */
