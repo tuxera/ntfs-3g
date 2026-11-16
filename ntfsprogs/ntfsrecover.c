@@ -701,9 +701,9 @@ static const char *attrname(unsigned int key)
 	return (p);
 }
 
-int fixnamelen(const char *name, int len)
+u32 fixnamelen(const char *name, u32 len)
 {
-	int i;
+	u32 i;
 
 	i = 0;
 	while ((i < len) && (name[i] || name[i + 1]))
@@ -1332,7 +1332,7 @@ static void fixup(CONTEXT *ctx, const LOG_RECORD *logr, const char *buf,
 	le64 inode;
 	le64 size;
 	int lth;
-	int len;
+	u32 len;
 
 	attr = le16_to_cpu(logr->target_attribute);
 	offs = le16_to_cpu(logr->attribute_offset);

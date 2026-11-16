@@ -138,7 +138,7 @@ extern LOG_CLIENT_RECORD client;
 const char *actionname(int op);
 const char *mftattrname(ATTR_TYPES attr);
 void showname(const char *prefix, const char *name, int cnt);
-int fixnamelen(const char *name, int len);
+u32 fixnamelen(const char *name, u32 len);
 BOOL within_lcn_range(const LOG_RECORD *logr);
 struct ATTR *getattrentry(unsigned int key, unsigned int lth);
 void copy_attribute(struct ATTR *pa, const char *buf, int length);
