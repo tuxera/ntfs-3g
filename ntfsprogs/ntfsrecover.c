@@ -2548,6 +2548,9 @@ static u16 overlapshow(CONTEXT *ctx, u16 k, u32 blk, const struct BUFFER *buf,
 		if ((space >= LOG_RECORD_HEAD_SZ)
 		    && (size > space)) {
 			fullrec = (char*)malloc(size);
+			if (!fullrec) {
+				return 0;
+			}
 			if (size <= (space + nextspace)) {
 				/* Overlap on two blocks */
 				memcpy(fullrec,&data[k],space);
