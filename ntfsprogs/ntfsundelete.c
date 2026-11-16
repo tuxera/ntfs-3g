@@ -233,7 +233,7 @@ static int regcomp(regex_t *re, const char *pattern, int flags)
 	ntfschar *rp;
 	ntfschar *p;
 	unsigned int c;
-	int lth;
+	int lth = 0;
 	int i;
 
 	pre = (regex_t)malloc(sizeof(struct REGEX)
