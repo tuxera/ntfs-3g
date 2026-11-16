@@ -307,7 +307,7 @@ char *parse_mount_options(ntfs_fuse_context_t *ctx,
 	int permissions = 0;
 	int acl = 0;
 	int want_permissions = 0;
-	int intarg = 0;
+	unsigned int intarg = 0;
 	const struct DEFOPTION *poptl;
 
 	ctx->secure_flags = 0;
@@ -343,7 +343,7 @@ char *parse_mount_options(ntfs_fuse_context_t *ctx,
 					intarg = 0;
 				else
 					if (!val
-					    || sscanf(val, "%i", &intarg) != 1)
+					    || sscanf(val, "%u", &intarg) != 1)
 					{
 						ntfs_log_error("'%s' option "
 						     "needs a decimal value\n",
