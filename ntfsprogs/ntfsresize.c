@@ -4713,7 +4713,6 @@ int main(int argc, char **argv)
 		printf("%s", resize_important_msg);
 	if (resize.lcn_bitmap.bm)
 		free(resize.lcn_bitmap.bm);
-	if (vol)
-		ntfs_umount(vol,0);
+	ntfs_umount(vol, 0);
 	return 0;
 }
