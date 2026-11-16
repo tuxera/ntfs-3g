@@ -3623,6 +3623,9 @@ static void ntfs_fuse_getxattr(fuse_req_t req, fuse_ino_t ino, const char *name,
 						dir_ni = (ntfs_inode*)NULL;
 					res = ntfs_xattr_system_getxattr(&security,
 						attr, ni, dir_ni, value, size);
+					if (res >= 0) {
+						rsize = res;
+					}
 					if (dir_ni && ntfs_inode_close(dir_ni))
 						set_fuse_error(&res);
 				} else
