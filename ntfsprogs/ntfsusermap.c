@@ -926,7 +926,7 @@ static boolean outputmap(const char *volume, const char *dir)
 	}
 	if (!done)
 		fprintf(stderr, "* Could not create mapping file \"%s\"\n",
-				fullname);
+			fullname ? fullname : "");
 
 	if (fullname) {
 		free(fullname);
