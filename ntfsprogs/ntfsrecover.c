@@ -1121,7 +1121,7 @@ static const struct BUFFER *findprevious(CONTEXT *ctx, const struct BUFFER *buf)
 	const struct BUFFER *savebuf;
 	const RECORD_PAGE_HEADER *rph;
 	int skipped;
-	int prevblk;
+	s64 prevblk;
 	BOOL prevmiddle;
 	BOOL error;
 	u16 endoff;
@@ -1148,6 +1148,16 @@ static const struct BUFFER *findprevious(CONTEXT *ctx, const struct BUFFER *buf)
 						rph->copy.last_lsn)
 						    & offset_mask)
 							>> (blockbits - 3);
+
+				if (prevblk < 0 || prevblk > UINT_MAX) {
+					printf("** Invalid prevblk value: "
+						"%lld (0x%llx)\n",
+						(long long) prevblk,
+						(long long) prevblk);
+					error = TRUE;
+					break;
+				}
+
 				/*
 				 * If an initial block leads to block 4, it
 				 * can mean the last block or no previous
@@ -1163,7 +1173,7 @@ static const struct BUFFER *findprevious(CONTEXT *ctx, const struct BUFFER *buf)
 			prevbuf = (struct BUFFER*)NULL;
 			error = TRUE; /* not a real error */
 		} else {
-			prevbuf = read_buffer(ctx, prevblk);
+			prevbuf = read_buffer(ctx, (unsigned int) prevblk);
 			if (prevbuf) {
 				rph = &prevbuf->block.record;
 				prevmiddle = !(rph->flags
@@ -1175,8 +1185,8 @@ static const struct BUFFER *findprevious(CONTEXT *ctx, const struct BUFFER *buf)
 				}
 			} else {
 				error = TRUE;
-				printf("** Could not read block %d\n",
-								(int)prevblk);
+				printf("** Could not read block %lld\n",
+					(long long) prevblk);
 			}
 		}
 	} while (prevmiddle && !error);
@@ -3886,6 +3896,7 @@ static int block_sequence(CONTEXT *ctx)
 	s64 last_lsn;
 	s64 last_lsn12;
 	s64 last_lsn1, last_lsn2;
+	s64 blk64;
 
 	final_lsn = 0;
 	for (blk=RSTBLKS; 2*blk<(RSTBLKS+BASEBLKS2); blk++) {
@@ -3927,8 +3938,16 @@ static int block_sequence(CONTEXT *ctx)
 		last_lsn = 0;
 		target_blk = 0;
 		if (last_lsn12) {
-			target_blk = (last_lsn12 & offset_mask)
-							>> (blockbits - 3);
+			const s64 target_blk_64 =
+				(last_lsn12 & offset_mask) >> (blockbits - 3);
+			if(target_blk_64 < 0 || target_blk_64 > UINT_MAX) {
+				printf("** Target block overflow: %lld "
+					"(0x%llx)\n",
+					(long long) target_blk_64,
+					(long long) target_blk_64);
+				return 0;
+			}
+			target_blk = (unsigned int) target_blk_64;
 			buf = read_buffer(ctx, target_blk);
 			if (buf && (buf->block.record.magic == magic_RCRD)) {
 				last_lsn = le64_to_cpu(
@@ -3951,7 +3970,13 @@ static int block_sequence(CONTEXT *ctx)
 					(int)redirect[k],(int)k);
 	}
 	latest_lsn = final_lsn;
-	blk = (final_lsn & offset_mask) >> (blockbits - 3);
+	blk64 = (final_lsn & offset_mask) >> (blockbits - 3);
+	if (blk64 < 0 || blk64 > UINT_MAX) {
+		printf("** Block overflow: %lld (0x%llx)\n",
+			(long long) blk64, (long long) blk64);
+		return 0;
+	}
+	blk = (unsigned int) blk64;
 	if (optv > 1)
 		printf("final lsn %llx in blk %u\n",
 			(long long) final_lsn, blk);
