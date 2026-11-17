@@ -3629,11 +3629,11 @@ static void ntfs_fuse_getxattr(fuse_req_t req, fuse_ino_t ino, const char *name,
 					if (dir_ni && ntfs_inode_close(dir_ni))
 						set_fuse_error(&res);
 				} else
-					res = -errno;
+					res = (res = -errno) ? res : EIO;
 				if (ntfs_inode_close(ni))
 					set_fuse_error(&res);
 			} else
-				res = -errno;
+				res = (res = -errno) ? res : EIO;
 #else
 			/*
 			 * Standard access control has been done by fuse/kernel
@@ -3657,10 +3657,10 @@ static void ntfs_fuse_getxattr(fuse_req_t req, fuse_ino_t ino, const char *name,
 				if (ntfs_inode_close(ni))
 					set_fuse_error(&res);
 			} else
-				res = -errno;
+				res = (res = -errno) ? res : EIO;
 #endif
 		} else
-			res = -errno;
+			res = (res = -errno) ? res : EIO;
 		if (res < 0)
 			fuse_reply_err(req, -res);
 		else
