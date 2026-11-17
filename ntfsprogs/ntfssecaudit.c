@@ -3347,9 +3347,12 @@ static void basictest(int kind, BOOL isdir, const SID *owner, const SID *group)
 		errors++;
 	}
 #if POSIXACLS
-	printf("%lu ACLs built from Posix ACLs, %lu ACE built, mean count %lu.%02lu\n",
-		(unsigned long)pxcount,(unsigned long)pxacecount,
-		(unsigned long)pxacecount/pxcount,pxacecount*100L/pxcount%100L);
+	printf("%lu ACLs built from Posix ACLs, %lu ACE built, mean count "
+		"%lu.%02lu\n",
+		(unsigned long) pxcount,
+		(unsigned long) pxacecount,
+		(unsigned long) (pxacecount / pxcount),
+		(unsigned long) (pxacecount * 100L / pxcount % 100L));
 	if (pxacecount != expectcnt[kind]) {
 		printf("** Error : ACE count %lu instead of %lu\n",
 			(unsigned long)pxacecount,
@@ -3570,8 +3573,10 @@ static void posixtest(int kind, BOOL isdir,
 			free(pxattr);
 	}
 	printf("%lu ACLs built from Posix ACLs, %lu ACE built, mean count %lu.%02lu\n",
-		(unsigned long)count,(unsigned long)acecount,
-		(unsigned long)acecount/count,acecount*100L/count%100L);
+		(unsigned long) count,
+		(unsigned long) acecount,
+		(unsigned long) (acecount / count),
+		(unsigned long) (acecount * 100L / count % 100L));
 	if (acecount != expectcnt[kind]) {
 		printf("** Error ! expected ACE count %lu\n",
 			(unsigned long)expectcnt[kind]);
