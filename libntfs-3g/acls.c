@@ -1842,8 +1842,6 @@ static BOOL build_user_denials(ACL *pacl,
 					if (!(pset->mask & POSIX_PERM_R))
 						denials |= FILE_READ;
 				}
-				if (rootuser)
-					grants &= ~ROOT_OWNER_UNMARK;
 				pdace->type = ACCESS_DENIED_ACE_TYPE;
 				pdace->flags = flags;
 				pdace->size = cpu_to_le16(sidsz + 8);
