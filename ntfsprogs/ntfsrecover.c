@@ -954,7 +954,7 @@ static u16 searchlikely(const struct BUFFER *buf)
 {
 	const LOG_RECORD *logr;
 	const char *data;
-	u16 k;
+	u32 k;
 
 	if (opts)
 		printf("** Error : searchlikely() used for syncing\n");
@@ -965,12 +965,13 @@ static u16 searchlikely(const struct BUFFER *buf)
 		do {
 			k += 8;
 			logr = (const LOG_RECORD*)&data[k];
-		} while ((k <= (blocksz - LOG_RECORD_HEAD_SZ))
-		    && !likelyop(logr));
-		if (k > (blocksz - LOG_RECORD_HEAD_SZ))
+		} while (k <= (65536 - 8) &&
+			(k <= (blocksz - LOG_RECORD_HEAD_SZ)) &&
+			!likelyop(logr));
+		if ((k > (65536 - 8)) || k > (blocksz - LOG_RECORD_HEAD_SZ))
 			k = 0;
 	}
-	return (k);
+	return (u16) k;
 }
 
 /*
