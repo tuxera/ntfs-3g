@@ -1632,14 +1632,12 @@ static int enter_cache(struct SECURITY_CONTEXT *scx,
 				pxsize = sizeof(struct POSIX_SECURITY)
 					+ (pxdesc->acccnt + pxdesc->defcnt)*sizeof(struct POSIX_ACE);
 				pxcached = (struct POSIX_SECURITY*)malloc(pxsize);
-				if (pxcached) {
-					memcpy(pxcached, pxdesc, pxsize);
-					cacheentry->pxdesc = pxcached;
-				} else {
-					cacheentry->valid = 0;
-					cacheentry = (struct CACHED_PERMISSIONS*)NULL;
+				if (!pxcached) {
+					res = -1;
 					goto out;
 				}
+				memcpy(pxcached, pxdesc, pxsize);
+				cacheentry->pxdesc = pxcached;
 				cacheentry->mode = pxdesc->mode & 07777;
 			} else
 				cacheentry->pxdesc = (struct POSIX_SECURITY*)NULL;
@@ -1681,14 +1679,12 @@ static int enter_cache(struct SECURITY_CONTEXT *scx,
 						pxsize = sizeof(struct POSIX_SECURITY)
 							+ (pxdesc->acccnt + pxdesc->defcnt)*sizeof(struct POSIX_ACE);
 						pxcached = (struct POSIX_SECURITY*)malloc(pxsize);
-						if (pxcached) {
-							memcpy(pxcached, pxdesc, pxsize);
-							cacheentry->pxdesc = pxcached;
-						} else {
-							cacheentry->valid = 0;
-							cacheentry = (struct CACHED_PERMISSIONS*)NULL;
+						if (!pxcached) {
+							res = -1;
 							goto out;
 						}
+						memcpy(pxcached, pxdesc, pxsize);
+						cacheentry->pxdesc = pxcached;
 						cacheentry->mode = pxdesc->mode & 07777;
 					} else
 						cacheentry->pxdesc = (struct POSIX_SECURITY*)NULL;
@@ -5493,4 +5489,3 @@ BOOL ntfs_leave_file_security(struct SECURITY_API *scapi)
 	}
 	return (ok);
 }
-
