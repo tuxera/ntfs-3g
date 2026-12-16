@@ -772,7 +772,7 @@ s64 ntfs_compressed_attr_pread(ntfs_attr *na, s64 pos, s64 count, void *b)
 	s64 total2;
 	s64 br;
 	u64 cb_size_mask;
-	u32 ofs;
+	s64 ofs;
 	u32 to_read;
 	VCN start_vcn, vcn, end_vcn;
 	ntfs_volume *vol;
@@ -1015,7 +1015,8 @@ do_next_cb:
 		ntfs_log_debug("Successfully read the compression block.\n");
 		/* Do not decompress beyond the requested block */
 		to_read = (u32)min(count, cb_size - ofs);
-		decompsz = ((ofs + to_read - 1) | (NTFS_SB_SIZE - 1)) + 1;
+		decompsz =
+			(u32) (((ofs + to_read - 1) | (NTFS_SB_SIZE - 1)) + 1);
 		if (ntfs_decompress(dest, decompsz, cb, cb_size) < 0) {
 			err = errno;
 			ntfs_free(cb);
