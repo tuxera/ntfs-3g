@@ -3830,7 +3830,7 @@ static int walkback(CONTEXT *ctx, const struct BUFFER *buf, u32 blk,
 static const struct BUFFER *find_latest_block(CONTEXT *ctx, u32 baseblk,
 			const struct BUFFER *basebuf)
 {
-	le64 offset;
+	sle64 offset;
 	leLSN prevlsn;
 	leLSN curlsn;
 	u32 curblk;
@@ -3840,7 +3840,7 @@ static const struct BUFFER *find_latest_block(CONTEXT *ctx, u32 baseblk,
 
 	offset = basebuf->block.record.copy.file_offset;
 	curbuf = (const struct BUFFER*)NULL;
-	curlsn = const_cpu_to_le64(0);
+	curlsn = const_cpu_to_sle64(0);
 	prevblk = 0;
 	curblk = baseblk;
 	do {
@@ -3849,7 +3849,7 @@ static const struct BUFFER *find_latest_block(CONTEXT *ctx, u32 baseblk,
 			prevbuf = basebuf;
 			prevlsn = basebuf->block.record.last_end_lsn;
 			prevblk = baseblk;
-			curblk64 = le64_to_cpu(offset) >> blockbits;
+			curblk64 = sle64_to_cpu(offset) >> blockbits;
 			if ((u64)curblk64 > UINT32_MAX) {
 				printf("** Oversized block number: %lld\n",
 					(long long)curblk64);
@@ -3873,7 +3873,7 @@ static const struct BUFFER *find_latest_block(CONTEXT *ctx, u32 baseblk,
 		}
 	} while (curbuf
 		&& (curbuf->block.record.magic == magic_RCRD)
-		&& (le64_to_cpu(curlsn) > le64_to_cpu(prevlsn)));
+		&& (sle64_to_cpu(curlsn) > sle64_to_cpu(prevlsn)));
 	if (optv)
 		printf("Block %d is the latest one\n",(int)prevblk);
 	return (prevbuf);
@@ -3908,7 +3908,7 @@ static int block_sequence(CONTEXT *ctx)
 		last_lsn1 = 0;
 		buf = read_buffer(ctx, blk);
 		if (buf && (buf->block.record.magic == magic_RCRD)) {
-			last_lsn1 = le64_to_cpu(
+			last_lsn1 = sle64_to_cpu(
 					buf->block.record.copy.last_lsn);
 			if (!final_lsn
 			    || ((s64)(last_lsn1 - final_lsn) > 0))
@@ -3918,7 +3918,7 @@ static int block_sequence(CONTEXT *ctx)
 		buf = read_buffer(ctx, blk + (BASEBLKS2 - RSTBLKS)/2);
 		last_lsn2 = 0;
 		if (buf && (buf->block.record.magic == magic_RCRD)) {
-			last_lsn2 = le64_to_cpu(
+			last_lsn2 = sle64_to_cpu(
 					buf->block.record.copy.last_lsn);
 			if (!final_lsn
 			    || ((s64)(last_lsn2 - final_lsn) > 0))
@@ -3954,7 +3954,7 @@ static int block_sequence(CONTEXT *ctx)
 			target_blk = (unsigned int) target_blk_64;
 			buf = read_buffer(ctx, target_blk);
 			if (buf && (buf->block.record.magic == magic_RCRD)) {
-				last_lsn = le64_to_cpu(
+				last_lsn = sle64_to_cpu(
 					buf->block.record.copy.last_lsn);
 				if (!final_lsn
 				    || ((s64)(last_lsn - final_lsn) > 0))
@@ -4197,7 +4197,7 @@ static int walk(CONTEXT *ctx)
 			if (startbuf && opts) {
 				buf = startbuf = find_latest_block(ctx,
 						blk, startbuf);
-				latest_lsn = le64_to_cpu(
+				latest_lsn = sle64_to_cpu(
 					buf->block.record.last_end_lsn);
 			}
 		} else {
