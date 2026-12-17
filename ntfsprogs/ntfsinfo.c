@@ -500,8 +500,8 @@ static void ntfs_dump_logfile(ntfs_inode *ni)
 			printf("\tLog page size: %d\n",
 				(int)le32_to_cpu(rp->log_page_size));
 			printf("\tLog version: %d.%d\n",
-				(int)le16_to_cpu(rp->major_ver),
-				(int)le16_to_cpu(rp->minor_ver));
+				(int)sle16_to_cpu(rp->major_ver),
+				(int)sle16_to_cpu(rp->minor_ver));
 			printf("\tLog clients: %d\n",
 				(int)le16_to_cpu(ra->log_clients));
 			printf("\tFree client: %d\n",
