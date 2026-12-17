@@ -1794,6 +1794,7 @@ static void ntfs_fuse_read(fuse_req_t req, fuse_ino_t ino, size_t size,
 		total += ret;
 	}
 ok:
+	res = 0;
 #ifndef DISABLE_PLUGINS
 stamps :
 #endif /* DISABLE_PLUGINS */
