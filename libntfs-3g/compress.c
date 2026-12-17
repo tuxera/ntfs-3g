@@ -1988,12 +1988,16 @@ int ntfs_compressed_close(ntfs_attr *na, runlist_element *wrl, s64 offs,
 		 */
 	inbuf = (char*)ntfs_malloc(na->compression_block_size);
 	if (inbuf) {
+		VCN vcn_diff;
+
 		start_vcn = (wrl->vcn + (offs >> vol->cluster_size_bits))
 				& -compression_length;
 		if (start_vcn < *update_from)
 			*update_from = start_vcn;
-		to_read = offs + ((wrl->vcn - start_vcn)
-					<< vol->cluster_size_bits);
+		vcn_diff = wrl->vcn - start_vcn;
+		to_read = offs + ((vcn_diff < 0) ?
+			-((-vcn_diff) << vol->cluster_size_bits) :
+			(vcn_diff << vol->cluster_size_bits));
 		brl = wrl;
 		fail = FALSE;
 		while (brl->vcn && (brl->vcn > start_vcn)) {
