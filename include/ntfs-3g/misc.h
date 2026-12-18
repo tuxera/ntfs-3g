@@ -28,5 +28,8 @@ void *ntfs_malloc(size_t size);
 void *ntfs_realloc(void *ptr, size_t size);
 void ntfs_free(void *ptr);
 
+/** Seed the random number generator from the best available source. */
+void ntfs_srandom(void);
+
 #endif /* _NTFS_MISC_H_ */
 

@@ -663,8 +663,10 @@ AC_CHECK_HEADERS([ \
 	sys/ioctl.h \
 	sys/mount.h \
 	sys/param.h \
+	sys/random.h \
 	sys/stat.h \
 	sys/statvfs.h \
+	sys/time.h \
 	sys/types.h \
 	sys/vfs.h \
 	syslog.h \
@@ -740,6 +742,7 @@ AC_FUNC_STRFTIME
 AC_FUNC_UTIME_NULL
 AC_FUNC_VPRINTF
 AC_CHECK_FUNCS([ \
+	arc4random \
 	atexit \
 	basename \
 	clock_gettime \
@@ -749,6 +752,8 @@ AC_CHECK_FUNCS([ \
 	ffs \
 	fork \
 	getopt_long \
+	getpid \
+	getrandom \
 	gettimeofday \
 	hasmntopt \
 	mbsinit \
@@ -761,6 +766,7 @@ AC_CHECK_FUNCS([ \
 	setlocale \
 	setxattr \
 	snprintf \
+	srandomdev \
 	strcasecmp \
 	strchr \
 	strdup \
@@ -770,6 +776,7 @@ AC_CHECK_FUNCS([ \
 	strtol \
 	strtoul \
 	sysconf \
+	timespec_get \
 	utime \
 	utimensat \
 ])

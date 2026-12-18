@@ -379,9 +379,7 @@ static int set_new_serial(ntfs_volume *vol)
 		if (opts.serial)
 			serial_number = cpu_to_le64(opts.serial);
 		else {
-			/* different values for parallel processes */
-			srandom((unsigned int)(time((time_t*)NULL) ^
-					(getpid() << 16)));
+			ntfs_srandom();
 			sn = ((u64)random() << 32)
 					| ((u64)random() & 0xffffffff);
 			serial_number = cpu_to_le64(sn);

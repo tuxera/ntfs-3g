@@ -2214,7 +2214,7 @@ int main(int argc, char *argv[])
 		npasses = opts.count;
 	}
 #ifdef HAVE_TIME_H
-	srandom((unsigned int)time(NULL));
+	ntfs_srandom();
 #else
 	/* use a pointer as a pseudorandom value */
 	srandom((int)vol + npasses);

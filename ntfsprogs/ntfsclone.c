@@ -116,7 +116,6 @@
 int setmode(int, int); /* from msvcrt.dll */
 
 #define getpid() (0)
-#define srandom(seed) srand(seed)
 #define random() rand()
 #define fsync(fd) (0)
 #define ioctl(fd,code,buf) (-1)
@@ -606,8 +605,7 @@ static void parse_options(int argc, char **argv)
 static void generate_serial_number(void) {
 	u64 sn;
 
-		/* different values for parallel processes */
-	srandom((unsigned int) (time((time_t*)NULL) ^ (getpid() << 16)));
+	ntfs_srandom();
 	sn = ((u64)random() << 32) | ((u64)random() & 0xffffffff);
 	volume_serial_number = cpu_to_le64(sn);
 }

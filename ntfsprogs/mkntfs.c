@@ -5015,8 +5015,8 @@ static int mkntfs_redirect(struct mkntfs_options *opts2)
 		ntfs_log_error("Internal error: invalid parameters to mkntfs_options.\n");
 		goto done;
 	}
-	/* Initialize the random number generator with the current time. */
-	srandom((unsigned int)(sle64_to_cpu(mkntfs_time()) / 10000000));
+	/* Initialize the random number generator. */
+	ntfs_srandom();
 	/* Allocate and initialize ntfs_volume structure g_vol. */
 	g_vol = ntfs_volume_alloc();
 	if (!g_vol) {
